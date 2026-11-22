@@ -1,0 +1,23 @@
+{
+  "points": "",
+  "surCur": "",
+  "surMode": "none",
+  "aiState": "idle",
+  "related": [
+    12
+  ],
+  "id": 13,
+  "name": "Avenant – Santé prévoyance 2024",
+  "type": "Santé",
+  "category": "Avenant",
+  "active": true,
+  "pages": 8,
+  "file": "Avenant-Sante-prevoyance-2024.pdf",
+  "lumi": "ok",
+  "anom": 0,
+  "keywords": [],
+  "kw": [],
+  "kwSet": [],
+  "d": "",
+  "created": "Invalid Date"
+}

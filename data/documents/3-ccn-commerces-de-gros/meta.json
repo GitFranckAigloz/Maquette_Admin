@@ -1,0 +1,24 @@
+{
+  "points": "",
+  "surCur": "",
+  "surMode": "none",
+  "aiState": "idle",
+  "related": [
+    1,
+    4
+  ],
+  "id": 3,
+  "name": "CCN Commerces de gros",
+  "type": "Commerces de gros",
+  "category": "CCN",
+  "active": true,
+  "pages": 112,
+  "file": "Commerces-de-gros-Fiche-metier-Vendeureuse-conseil-en-espace-de-vente.pdf",
+  "lumi": "ok",
+  "anom": 0,
+  "keywords": [],
+  "kw": [],
+  "kwSet": [],
+  "d": "",
+  "created": "Invalid Date"
+}

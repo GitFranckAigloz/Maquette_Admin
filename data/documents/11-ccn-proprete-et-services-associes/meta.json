@@ -1,0 +1,23 @@
+{
+  "points": "",
+  "surCur": "",
+  "surMode": "none",
+  "aiState": "idle",
+  "related": [
+    10
+  ],
+  "id": 11,
+  "name": "CCN Propreté et services associés",
+  "type": "Propreté et services",
+  "category": "CCN",
+  "active": true,
+  "pages": 88,
+  "file": "CCN-Proprete-et-services-associes.pdf",
+  "lumi": "warn",
+  "anom": 3,
+  "keywords": [],
+  "kw": [],
+  "kwSet": [],
+  "d": "",
+  "created": "Invalid Date"
+}

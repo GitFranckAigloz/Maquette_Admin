@@ -1,0 +1,38 @@
+{
+  "id": 19,
+  "created": "22/11/2026",
+  "name": "Commerces de gros Fiche metier Acheteurse",
+  "file": "fiche_emploi_brancardier.pdf",
+  "type": "Guide",
+  "d": "22/11/2026",
+  "h": "13:15",
+  "active": true,
+  "lumi": "draft",
+  "pages": 1,
+  "links": 0,
+  "anom": 0,
+  "summary": "Résumé généré par Lumi à partir du contenu du PDF.",
+  "kw": [
+    "mot clé 1",
+    "mot clé 2",
+    "mot clé 3"
+  ],
+  "kwSet": [
+    "mot clé 1",
+    "mot clé 2",
+    "mot clé 3"
+  ],
+  "subj": "Résumé généré par Lumi à partir du contenu du PDF.",
+  "points": "",
+  "related": [],
+  "q": [],
+  "stats": {
+    "dl": 0,
+    "readers": 0,
+    "questions": 0,
+    "profile": 0
+  },
+  "top": [],
+  "notions": [],
+  "warnings": []
+}

@@ -2076,12 +2076,25 @@ function saveForm(){
   }
   const now = new Date(); const dd = String(now.getDate()).padStart(2,"0"); const mm = String(now.getMonth()+1).padStart(2,"0"); const yy = now.getFullYear(); const hh = String(now.getHours()).padStart(2,"0"); const mi = String(now.getMinutes()).padStart(2,"0");
   const dateStr = dd+"/"+mm+"/"+yy; const timeStr = hh+":"+mi;
-  const id = DOCS.length ? Math.max(...DOCS.map(d => d.id).filter(x => !isNaN(x))) + 1 : 1;
-  DOCS.unshift({id, created:dateStr, name:f.title, file:f.file, type:f.type, d:dateStr, h:timeStr, active:true, lumi:f.lumi?"draft":"off", pages:f.pages||1, links:0, anom:0,
-    summary:SAMPLE.summary, kw:SAMPLE.kw, kwSet:f.kw, subj:f.subject, points:f.points||"", related:f.related||[], q:[], stats:{dl:0,readers:0,questions:0,profile:0}, top:[], notions:[], warnings:[]});
-  saveDocs();
-  mode = "view"; form = null; drawer = false; filter = "all"; typ = "*"; all();
-  toast(f.lumi ? "Enrichissement lancé · Lumi prépare le compagnon" : "Document ajouté");
+  const newDoc = {created:dateStr, name:f.title, file:f.file, type:f.type, d:dateStr, h:timeStr, active:true, lumi:f.lumi?"draft":"off", pages:f.pages||1, links:0, anom:0,
+    summary:SAMPLE.summary, kw:SAMPLE.kw, kwSet:f.kw||[], subj:f.subject, points:f.points||"", related:f.related||[], q:[], stats:{dl:0,readers:0,questions:0,profile:0}, top:[], notions:[], warnings:[]};
+  // En mode serveur : POST pour créer (l'id est attribué par le serveur et l'index.json mis à jour)
+  // En mode local : id calculé localement
+  if(_dbMode === "server"){
+    dbCreateDoc(newDoc).then(serverId => {
+      if(serverId) newDoc.id = serverId;
+      else newDoc.id = DOCS.length ? Math.max(...DOCS.map(d=>d.id).filter(x=>!isNaN(x)))+1 : 1;
+      DOCS.unshift(newDoc);
+      mode = "view"; form = null; drawer = false; filter = "all"; typ = "*"; all();
+      toast(f.lumi ? "Enrichissement lancé · Lumi prépare le compagnon" : "Document ajouté");
+    });
+  } else {
+    newDoc.id = DOCS.length ? Math.max(...DOCS.map(d=>d.id).filter(x=>!isNaN(x)))+1 : 1;
+    DOCS.unshift(newDoc);
+    saveDocs();
+    mode = "view"; form = null; drawer = false; filter = "all"; typ = "*"; all();
+    toast(f.lumi ? "Enrichissement lancé · Lumi prépare le compagnon" : "Document ajouté");
+  }
 }
 document.addEventListener("input", e => {
   if(mode === "view" || !form) return;

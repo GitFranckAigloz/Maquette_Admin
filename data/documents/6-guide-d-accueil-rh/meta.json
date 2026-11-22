@@ -1,0 +1,23 @@
+{
+  "points": "",
+  "surCur": "",
+  "surMode": "none",
+  "aiState": "idle",
+  "related": [
+    5
+  ],
+  "id": 6,
+  "name": "Guide d'accueil RH",
+  "type": "Guide",
+  "category": "Guide",
+  "active": true,
+  "pages": 18,
+  "file": "Guide-accueil-RH.pdf",
+  "lumi": "ok",
+  "anom": 2,
+  "keywords": [],
+  "kw": [],
+  "kwSet": [],
+  "d": "",
+  "created": "Invalid Date"
+}
