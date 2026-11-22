@@ -1169,6 +1169,11 @@ DOCS.forEach((d, i) => {
   _nextId = Math.max(_nextId, d.id) + 1;
   if(d.points===undefined) d.points="";
   if(d.related===undefined) d.related=[];
+  if(!d.kw) d.kw = d.keywords || [];
+  if(!d.kwSet) d.kwSet = [];
+  if(d.lumi===undefined) d.lumi = "off";
+  if(d.anom===undefined) d.anom = 0;
+  if(!d.d) d.d = "";
 });
 const SURLIB = [];
 const SURSTORE = [];
@@ -2995,7 +3000,9 @@ $("create").addEventListener("click", () => openForm("create"));
 
 /* Export XLSX via capability downloads */
 let _downloads = null;
-claude.use("downloads").then(d => { _downloads = d; if(!d) $("exportxlsx").title = "Export non disponible dans cet environnement"; });
+// Export XLSX non disponible en mode serveur local (pas d'artifact Claude)
+_downloads = null;
+if($("exportxlsx")) $("exportxlsx").title = "Export non disponible dans cet environnement";
 
 function buildXmlXls(){
   const rows = visible();
