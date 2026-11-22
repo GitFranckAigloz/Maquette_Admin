@@ -1,0 +1,17 @@
+{
+  "id": 1,
+  "name": "Accord de branche – Cafétérias 2024",
+  "type": "Cafétérias",
+  "category": "CCN",
+  "active": true,
+  "pages": 48,
+  "related": [
+    3,
+    8
+  ],
+  "file": "CCN-Cafeterias-accord-branche-2024.pdf",
+  "lumi": "ok",
+  "anom": 0,
+  "points": "",
+  "keywords": []
+}

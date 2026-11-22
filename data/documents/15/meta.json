@@ -1,0 +1,16 @@
+{
+  "id": 15,
+  "name": "Accord annuel – eau et assainissement",
+  "type": "Services d'eau et d'assainissement",
+  "category": "Accord",
+  "active": false,
+  "pages": 5,
+  "related": [
+    14
+  ],
+  "file": "Accord-annuel-eau-et-assainissement.pdf",
+  "lumi": "off",
+  "anom": 0,
+  "points": "",
+  "keywords": []
+}

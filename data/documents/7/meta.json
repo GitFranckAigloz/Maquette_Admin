@@ -1,0 +1,17 @@
+{
+  "id": 7,
+  "name": "Guide paie et absences",
+  "type": "Guide",
+  "category": "Guide",
+  "active": false,
+  "pages": 22,
+  "related": [
+    5,
+    6
+  ],
+  "file": "Guide-paie-et-absences.pdf",
+  "lumi": "draft",
+  "anom": 0,
+  "points": "",
+  "keywords": []
+}

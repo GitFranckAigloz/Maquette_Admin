@@ -1,0 +1,16 @@
+{
+  "id": 12,
+  "name": "CCN Hospitalisation privée",
+  "type": "Santé",
+  "category": "CCN",
+  "active": true,
+  "pages": 120,
+  "related": [
+    13
+  ],
+  "file": "CCN-Hospitalisation-privee.pdf",
+  "lumi": "ok",
+  "anom": 0,
+  "points": "",
+  "keywords": []
+}

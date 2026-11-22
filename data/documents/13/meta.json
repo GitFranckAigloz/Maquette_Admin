@@ -1,0 +1,16 @@
+{
+  "id": 13,
+  "name": "Avenant – Santé prévoyance 2024",
+  "type": "Santé",
+  "category": "Avenant",
+  "active": true,
+  "pages": 8,
+  "related": [
+    12
+  ],
+  "file": "Avenant-Sante-prevoyance-2024.pdf",
+  "lumi": "ok",
+  "anom": 0,
+  "points": "",
+  "keywords": []
+}

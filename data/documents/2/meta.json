@@ -1,0 +1,16 @@
+{
+  "id": 2,
+  "name": "Avenant salaires – Cafétérias janv. 2025",
+  "type": "Cafétérias",
+  "category": "Avenant",
+  "active": true,
+  "pages": 6,
+  "related": [
+    1
+  ],
+  "file": "Avenant-salaires-Cafeterias-janvier-2025.pdf",
+  "lumi": "ok",
+  "anom": 0,
+  "points": "",
+  "keywords": []
+}
