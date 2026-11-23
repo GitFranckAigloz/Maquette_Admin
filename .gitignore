@@ -8,3 +8,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Analyses de PDF avant création (cache)
+data/_analyses/

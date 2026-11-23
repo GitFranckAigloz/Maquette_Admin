@@ -1,6 +1,6 @@
 @echo off
 echo.
-echo  Maquette Admin – LumivaPDF
+echo  Maquette Admin - LumivaPDF
 echo  ===========================
 echo.
 
@@ -22,5 +22,12 @@ echo.
 :: Ouvrir le navigateur apres 1,5 s
 start "" cmd /c "timeout /t 2 >nul && start http://127.0.0.1:5050"
 
-node "%~dp0server.js"
+:: --watch : le serveur redemarre tout seul quand server.js ou ses modules changent
+:: (Node 20 ou plus ; sinon, lancement classique)
+node -e "process.exit(+process.versions.node.split('.')[0] >= 20 ? 0 : 1)"
+if errorlevel 1 (
+    node "%~dp0server.js"
+) else (
+    node --watch "%~dp0server.js"
+)
 pause

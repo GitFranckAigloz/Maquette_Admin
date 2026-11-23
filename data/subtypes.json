@@ -1,0 +1,42 @@
+{
+  "Café Hôtel Restaurant": [
+    "Cuisine",
+    "Salle",
+    "Direction"
+  ],
+  "Cafétérias": [
+    "Direction",
+    "Cuisine",
+    "Service"
+  ],
+  "Commerces de gros": [
+    "Achats et vente",
+    "Informatique",
+    "Maintenance et SAV",
+    "Logistique"
+  ],
+  "Guide": [
+    "Formation en entreprise",
+    "Financement"
+  ],
+  "Organismes de formation": [
+    "Accompagnement des apprenants",
+    "Ingénierie pédagogique"
+  ],
+  "Propreté et services": [
+    "Agents de service",
+    "Encadrement"
+  ],
+  "Santé": [
+    "Accompagnement des patients",
+    "Soins"
+  ],
+  "Services d'eau et d'assainissement": [
+    "Eau potable",
+    "Assainissement"
+  ],
+  "Travail mécanique du bois": [
+    "Achats",
+    "Production"
+  ]
+}

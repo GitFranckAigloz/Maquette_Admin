@@ -8,17 +8,23 @@
  * API REST sur /api/data/ :
  *   GET  /api/data/types.json              → contenu de data/types.json
  *   PUT  /api/data/types.json              → remplace data/types.json
+ *   GET  /api/data/subtypes.json           → sous-thèmes de chaque thème {thème: [sous-thèmes]}
+ *   PUT  /api/data/subtypes.json           → remplace data/subtypes.json
  *   GET  /api/data/documents/index.json    → index léger [{id,name}]
  *   GET  /api/data/documents/:id/meta.json → fiche d'un document
  *   PUT  /api/data/documents/:id/meta.json → sauvegarde une fiche
  *   POST /api/data/documents               → crée un document (auto-id, dossier id-slug)
  *   DELETE /api/data/documents/:id         → supprime un dossier
+ *   PUT  /api/data/documents/:id/document.pdf → range le PDF d'origine dans le dossier du document
+ *   GET  /api/data/documents/:id/document.pdf → renvoie ce PDF
+ *   POST /api/data/analyse                  → analyse d'un PDF (corps binaire) avant création : type proposé + champs IA
+ *   POST /api/data/documents/:id/analyse    → champs IA (Compagnon V1, sinon analyse du PDF par Claude)
+ *   GET  /api/data/lumi-data?file=<pdf>    → résumé, points clés, mots-clés lus dans Compagnon V1
  */
 
 const http = require("http");
 const fs   = require("fs");
 const path = require("path");
-const url  = require("url");
 
 const PORT = 5050;
 const ROOT = __dirname;
@@ -26,6 +32,7 @@ const DATA = path.join(ROOT, "data");
 const DOCS = path.join(DATA, "documents");
 const INDEX = path.join(DOCS, "index.json");
 const TYPES = path.join(DATA, "types.json");
+const SUBTYPES = path.join(DATA, "subtypes.json");   // {thème: [sous-thèmes]}
 
 // ── Utilitaires ───────────────────────────────────────────────────────────────
 
@@ -78,6 +85,10 @@ function nextId() {
   return index.length ? Math.max(...index.map(d => d.id)) + 1 : 1;
 }
 
+// ── Données IA de Compagnon V1 : voir lumi-v1.js ────────────────────────────
+const { findV1Document } = require("./lumi-v1");
+const { analysePdf } = require("./lumi-ia");
+
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js":   "application/javascript; charset=utf-8",
@@ -96,6 +107,15 @@ function send(res, status, body, type = "application/json") {
     "Access-Control-Allow-Origin": "*" });
   res.end(buf);
 }
+/** Corps brut (binaire) d'une requête, limité à maxBytes */
+function readRaw(req, maxBytes = 200 * 1024 * 1024) {
+  return new Promise((ok, ko) => {
+    const chunks = []; let size = 0;
+    req.on("data", c => { size += c.length; if (size > maxBytes) { ko(new Error("trop gros")); req.destroy(); } else chunks.push(c); });
+    req.on("end", () => ok(Buffer.concat(chunks)));
+    req.on("error", ko);
+  });
+}
 function readBody(req) {
   return new Promise((ok, ko) => {
     let d = "";
@@ -108,7 +128,7 @@ function readBody(req) {
 // ── Serveur ───────────────────────────────────────────────────────────────────
 
 const server = http.createServer(async (req, res) => {
-  const parsed = url.parse(req.url);
+  const parsed = new URL(req.url, "http://127.0.0.1");
   const pathname = decodeURIComponent(parsed.pathname);
   const method = req.method.toUpperCase();
 
@@ -122,6 +142,13 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith("/api/data/")) {
     const rel = pathname.slice("/api/data/".length);
 
+    // GET /api/data/lumi-data?file=<nom du PDF> → champs IA lus dans Compagnon V1
+    if (rel === "lumi-data" && method === "GET") {
+      const file = parsed.searchParams.get("file") || "";
+      const found = findV1Document(file);
+      return found ? send(res, 200, found) : send(res, 404, { error: "aucune analyse Lumi pour ce PDF" });
+    }
+
     // types.json
     if (rel === "types.json") {
       if (method === "GET") return send(res, 200, readJson(TYPES) || []);
@@ -129,6 +156,19 @@ const server = http.createServer(async (req, res) => {
         const body = await readBody(req);
         try { writeJson(TYPES, JSON.parse(body)); return send(res, 200, { ok: true }); }
         catch { return send(res, 400, { error: "JSON invalide" }); }
+      }
+    }
+
+    // subtypes.json : sous-thèmes de chaque thème
+    if (rel === "subtypes.json") {
+      if (method === "GET") return send(res, 200, readJson(SUBTYPES) || {});
+      if (method === "PUT") {
+        const body = await readBody(req);
+        try {
+          const v = JSON.parse(body);
+          if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error();
+          writeJson(SUBTYPES, v); return send(res, 200, { ok: true });
+        } catch { return send(res, 400, { error: "JSON invalide : {thème: [sous-thèmes]} attendu" }); }
       }
     }
 
@@ -179,6 +219,87 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // PUT/GET /documents/:id/document.pdf → PDF d'origine rangé dans le dossier du document
+    const pMatch = rel.match(/^documents\/(\d+)\/document\.pdf$/);
+    if (pMatch) {
+      const id = parseInt(pMatch[1]);
+      let folder = docFolder(id);
+      if (method === "GET") {
+        const pdf = folder && path.join(folder, "document.pdf");
+        if (!pdf || !fs.existsSync(pdf)) return send(res, 404, { error: "PDF absent" });
+        const buf = fs.readFileSync(pdf);
+        const meta = readJson(path.join(folder, "meta.json")) || {};
+        res.writeHead(200, { "Content-Type": "application/pdf", "Content-Length": buf.length,
+          "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(meta.file || "document.pdf")}` });
+        return res.end(buf);
+      }
+      if (method === "PUT") {
+        let buf;
+        try { buf = await readRaw(req); } catch { return send(res, 413, { error: "fichier trop gros (200 Mo max)" }); }
+        if (buf.slice(0, 5).toString() !== "%PDF-") return send(res, 400, { error: "ce fichier n'est pas un PDF" });
+        if (!folder) {
+          const name = decodeURIComponent(req.headers["x-file-name"] || "document").replace(/\.pdf$/i, "");
+          folder = path.join(DOCS, `${id}-${slugify(name)}`);
+        }
+        fs.mkdirSync(folder, { recursive: true });
+        fs.writeFileSync(path.join(folder, "document.pdf"), buf);
+        return send(res, 200, { ok: true, bytes: buf.length });
+      }
+    }
+
+    // POST /analyse (corps : le PDF) → analyse d'un PDF avant la création du document (type proposé, champs IA).
+    // Le PDF est gardé dans data/_analyses/<empreinte>/ : déposer deux fois le même PDF ne relance pas Claude.
+    if (rel === "analyse" && method === "POST") {
+      let buf;
+      try { buf = await readRaw(req); } catch { return send(res, 413, { error: "fichier trop gros (200 Mo max)" }); }
+      if (buf.slice(0, 5).toString() !== "%PDF-") return send(res, 400, { error: "ce fichier n'est pas un PDF" });
+      const sha = require("crypto").createHash("sha1").update(buf).digest("hex");
+      const dir = path.join(DATA, "_analyses", sha);
+      fs.mkdirSync(dir, { recursive: true });
+      const pdf = path.join(dir, "document.pdf");
+      if (!fs.existsSync(pdf)) fs.writeFileSync(pdf, buf);
+      // Page fermée ou formulaire annulé : la connexion se coupe, l'analyse est arrêtée
+      const ac = new AbortController();
+      res.on("close", () => { if (!res.writableFinished) ac.abort(); });
+      try {
+        const data = await analysePdf(dir, { types: readJson(TYPES) || [], signal: ac.signal });
+        return send(res, 200, { source: "claude", ...data });
+      } catch (e) {
+        return send(res, 422, { error: e.message });
+      }
+    }
+
+    // POST /documents/:id/analyse → champs IA : analyse de Compagnon V1 si elle existe, sinon Claude lit le PDF
+    const aMatch = rel.match(/^documents\/(\d+)\/analyse$/);
+    if (aMatch && method === "POST") {
+      const id = parseInt(aMatch[1]);
+      const folder = docFolder(id);
+      if (!folder) return send(res, 404, { error: "document introuvable" });
+      const meta = readJson(path.join(folder, "meta.json")) || {};
+      let force = false;
+      try { force = !!JSON.parse((await readBody(req)) || "{}").force; } catch {}
+      const v1 = findV1Document(meta.file || "");
+      if (v1) return send(res, 200, { source: "v1", ...v1 });
+      try {
+        let data;
+        const pdf = path.join(folder, "document.pdf");
+        if (!force && fs.existsSync(pdf)) {
+          // Même PDF déjà analysé avant la création (data/_analyses/<empreinte>) : on réutilise l'analyse
+          const sha = require("crypto").createHash("sha1").update(fs.readFileSync(pdf)).digest("hex");
+          const dir = path.join(DATA, "_analyses", sha);
+          fs.mkdirSync(dir, { recursive: true });
+          if (!fs.existsSync(path.join(dir, "document.pdf"))) fs.copyFileSync(pdf, path.join(dir, "document.pdf"));
+          data = await analysePdf(dir, { types: readJson(TYPES) || [] });
+          fs.writeFileSync(path.join(folder, "lumi.json"), JSON.stringify(data, null, 2), "utf8");
+        } else {
+          data = await analysePdf(folder, { force, types: readJson(TYPES) || [] });
+        }
+        return send(res, 200, { source: "claude", ...data });
+      } catch (e) {
+        return send(res, 422, { error: e.message });
+      }
+    }
+
     // DELETE /documents/:id
     const dMatch = rel.match(/^documents\/(\d+)$/);
     if (dMatch && method === "DELETE") {
@@ -208,6 +329,7 @@ const server = http.createServer(async (req, res) => {
   res.end(buf);
 });
 
+server.requestTimeout = 0;   // une analyse par Claude peut prendre plusieurs minutes
 server.listen(PORT, "127.0.0.1", () => {
   console.log(`\nMaquette Admin → http://127.0.0.1:${PORT}\n`);
 });

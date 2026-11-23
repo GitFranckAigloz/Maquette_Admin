@@ -57,7 +57,7 @@ main>.docs{height:100%;min-height:0}
 .scroll::-webkit-scrollbar-button:single-button:horizontal:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 8'%3E%3Cpath d='M0 0l5 4-5 4z' fill='%23606060'/%3E%3C/svg%3E")}
 @supports (-moz-appearance:none){.scroll{scrollbar-color:#c1c1c1 #f0f0f0}}
 /* Colonne des types */
-.types{position:sticky;top:16px;padding:14px}
+.types{position:sticky;top:16px;padding:14px;z-index:2}  /* au-dessus de l'en-tête du tableau (fenêtre des sous-thèmes), sous le volet (14) */
 .types h3{margin:2px 6px 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;align-items:center;gap:6px}
 .types ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 .types li button{width:100%;display:flex;align-items:center;gap:8px;border:0;background:none;border-radius:9px;padding:9px 10px;text-align:left;font-weight:600;color:var(--ink)}
@@ -69,6 +69,23 @@ main>.docs{height:100%;min-height:0}
 .types li button.on em{background:#fff;color:var(--navy-2)}
 .types li button.zero{color:#9aa6b4}
 .types li.sep{height:1px;background:var(--line);margin:6px 4px}
+/* Sous-thèmes : fenêtre au survol d'un thème (position calculée par placeFlyout : le menu défile) */
+.types li.flywrap > button::after{content:"›";flex:none;margin-left:-2px;color:var(--muted);font-weight:700;font-size:15px}
+.types li button .cursub{display:block;font-size:11.5px;font-weight:600;color:var(--navy-2);opacity:.85;margin-top:1px}
+.flyout{display:none;position:fixed;z-index:60;min-width:230px;max-width:300px;max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(16,42,77,.18);padding:6px}
+.types li.flywrap.show > .flyout{display:block}
+.types li.flywrap.show > button{background:#f4f7fb}
+.flyhead{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:6px 8px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.flyhead .dot{width:9px;height:9px;border-radius:3px;flex:none}
+.flyout button.subt{width:100%;display:flex;align-items:center;gap:8px;border:0;background:none;border-radius:8px;padding:8px 10px;text-align:left;font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer}
+.flyout button.subt span{flex:1;min-width:0}
+.flyout button.subt em{font-style:normal;font-size:12px;font-weight:700;background:#eef2f7;color:var(--muted);border-radius:999px;padding:1px 8px}
+.flyout button.subt:hover{background:#f4f7fb}
+.flyout button.subt.on{background:var(--blue-soft);color:var(--navy-2);font-weight:700}
+.flyout button.subt.nosub span{font-style:italic;color:var(--muted)}
+.flyout button.subt.zero{color:#9aa6b4}
+.subline{display:block;font-size:11.5px;color:var(--muted);padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 .types .manage{margin-top:12px;width:100%;border:1px dashed var(--blue-line);background:#f8fbff;color:var(--navy-2);border-radius:10px;padding:9px;font-weight:700}
 .types .hint{color:var(--muted);font-size:12px;margin:8px 4px 0;line-height:1.4}
 .listhead{display:flex;align-items:baseline;gap:10px;margin:14px 0 4px}
@@ -441,6 +458,47 @@ body.show-ux main, body.show-ux .pagehead{margin-left:390px}
 .radarwrap{display:grid;grid-template-columns:390px 1fr;gap:18px;align-items:start}
 .inl{width:100%;border:1px solid transparent;border-radius:8px;padding:6px 8px;font:inherit;font-size:14px;color:var(--ink);background:#f6f8fb;resize:none;line-height:1.45;overflow:hidden}
 .inl:hover{border-color:var(--line)}
+.mc-consent{display:flex;gap:12px;align-items:center;padding:12px 14px;border:2px solid #f0b429;border-radius:12px;background:#fff8e1;cursor:pointer}
+.mc-consent input{width:20px;height:20px;flex:none;accent-color:var(--green);cursor:pointer}
+.mc-consent b{display:block;font-size:14px;color:var(--ink)}
+.mc-consent small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.mc-consent.on{border-color:var(--green);background:#eaf7ee}
+.mc-consent.shake{animation:mcshake .4s}
+@keyframes mcshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* ── Lumi au travail en arrière-plan ── */
+#lumibar{position:fixed;right:20px;bottom:20px;z-index:2500;width:min(380px,92vw);background:#fff;border:1px solid #d9cff7;border-radius:16px;box-shadow:0 18px 50px #2a1a6e40;overflow:hidden;animation:rise .25s}
+#lumibar.min .lb-body{display:none}
+#lumibar .lb-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(90deg,#4b2fb8,#6d4bd8);color:#fff;cursor:pointer}
+#lumibar .lb-head b{flex:1;font-size:14px}
+#lumibar .lb-head small{font-size:12px;font-weight:700;opacity:.85}
+#lumibar .lb-head button{border:0;background:#ffffff26;color:#fff;border-radius:8px;width:26px;height:26px;cursor:pointer;font-size:13px}
+#lumibar .lb-spark{font-size:18px;animation:lbspark 1.6s ease-in-out infinite}
+@keyframes lbspark{50%{transform:scale(1.25) rotate(20deg);opacity:.7}}
+#lumibar .lb-body{padding:12px 14px 14px}
+#lumibar .lb-note{margin:0 0 10px;font-size:12.5px;color:var(--muted);font-weight:600}
+#lumibar .lb-prog{height:6px;border-radius:99px;background:#ece7fb;overflow:hidden;margin-bottom:12px}
+#lumibar .lb-prog i{display:block;height:100%;background:linear-gradient(90deg,#6d4bd8,#a48cf0);border-radius:99px;transition:width .4s}
+#lumibar ul{list-style:none;margin:0;padding:0 2px 0 0;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;overflow-x:hidden}
+#lumibar li{min-height:20px}
+#lumibar li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
+#lumibar li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lumibar li em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);flex:none}
+#lumibar li.cur{font-weight:700;color:#4b2fb8}
+#lumibar li.ok{color:var(--muted)} #lumibar li.ok em{color:var(--green)} #lumibar li.ko em{color:var(--red)}
+#lumibar .lb-spin{flex:none;width:14px;height:14px;border:2px solid #d9cff7;border-top-color:#6d4bd8;border-radius:50%;animation:spin .8s linear infinite}
+#lumichip{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:5px 12px;background:#ffffff26;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;animation:lbglow 1.8s ease-in-out infinite}
+#lumichip[hidden]{display:none}
+@keyframes lbglow{50%{background:#a48cf066;box-shadow:0 0 0 4px #a48cf033}}
+.aibusy{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:1px 8px;border-radius:999px;background:#efeafd;color:#4b2fb8;font-size:11px;font-weight:800;animation:lbglow2 1.6s ease-in-out infinite}
+.aibusy::before{content:"";width:9px;height:9px;border:2px solid #c9bbf3;border-top-color:#6d4bd8;border-radius:50%;animation:spin .8s linear infinite}
+.aiwait{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:#f1f4f8;color:var(--muted);font-size:11px;font-weight:700}
+@keyframes lbglow2{50%{background:#ddd3fb}}
+tr.ai-row td{background:#faf8ff}
+.ai-banner{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#f3effe;border:1px solid #d9cff7;color:#4b2fb8;font-size:13px;font-weight:700}
+.ai-banner small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.speakbtn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:6px;padding:0;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:12px;line-height:1;cursor:pointer;vertical-align:middle;text-transform:none}
+.speakbtn:hover{background:var(--blue-soft);border-color:var(--blue)}
+.speakbtn.on{background:#fff0f0;border-color:var(--red)}
 .inl:focus{outline:0;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px #1565c022}
 .inl::placeholder{color:var(--muted);font-style:italic}
 .inlfoot{font-size:11px;color:var(--muted);text-align:right;margin-top:2px}
@@ -777,6 +835,10 @@ em.ro{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size
 #clist li.act{background:var(--blue-soft)}
 #clist li.sel{font-weight:700}
 #clist li.none{color:var(--muted);cursor:default}
+/* Sous-thèmes en retrait sous leur thème (listes du tableau, de la fiche et du formulaire) */
+#clist li.subopt,.typedrop-opt.subopt{padding-left:26px;font-size:13px;color:#3d4f63}
+.subarrow{color:var(--muted);font-weight:700;margin-right:2px}
+.combosub{font-size:12px;font-weight:600;color:var(--muted)}
 #clist mark{background:#fff1a8;color:inherit;border-radius:2px}
 .recap .sec.idx{margin-top:14px;border-color:var(--lumi-line);color:var(--lumi);background:#fbf9ff}
 .recap .sec.idx:disabled{opacity:.5;cursor:not-allowed}
@@ -813,6 +875,9 @@ em.ro{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size
 #mmenu .mm-head{padding:10px 14px;background:var(--navy-2);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;border-radius:12px 12px 0 0}
 #mmenu button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:9px 10px 9px 22px;font:inherit;font-size:13.5px;font-weight:600;color:var(--navy-2);cursor:pointer;margin-top:2px}
 #mmenu button:hover{background:var(--blue-soft)}
+#mmenu .mm-sep{height:1px;background:var(--line);margin:6px 10px}
+#mmenu button.mm-del{color:var(--red)}
+#mmenu button.mm-del:hover{background:#fff0f0}
 .pop.slide{justify-content:flex-end;padding:0}
 .pop.slide .popbox{width:100vw!important;height:100vh!important;max-height:100vh!important;border-radius:0;animation:slidein .25s}
 .pop.slide .popbox header{background:#e4e8ef;color:var(--navy-2);height:60px;border-bottom:1px solid var(--line)}
@@ -948,20 +1013,21 @@ dialog::backdrop{background:#0f2a4a66}
     <span>👤 Mes lecteurs ▾</span>
     <span class="on">🗂 Mes documents ▾</span>
     <span>⚙ Outils ▾</span>
+    <button type="button" id="lumichip" hidden data-tip="Lumi indexe des documents en arrière-plan : cliquez pour voir l'avancement"></button>
     <div class="acct"><b>FA</b> Franck100 AIGLOZ100 ▾</div>
   </nav>
 </div>
 
 <main>
-  <nav class="card types scroll" aria-label="Types de document">
-    <h3>Types de document <span class="ux" data-ux="15">15</span></h3>
+  <nav class="card types scroll" aria-label="Thèmes document">
+    <h3>Thèmes document <span class="ux" data-ux="15">15</span></h3>
     <ul id="types"></ul>
   </nav>
 
   <section class="docs">
     <div class="card docscard">
       <div class="tools">
-        <label class="search">🔍 <input id="q" placeholder="Rechercher un document, un nom de fichier, un type, une date…"></label>
+        <label class="search">🔍 <input id="q" placeholder="Rechercher un document, un nom de fichier, un thème, une date…"></label>
         <button class="btn" type="button">▥ Colonnes</button>
         <button class="btn" type="button">⚙ Config</button>
         <button class="btn" type="button" id="exportxlsx" title="Exporter le tableau affiché en Excel">⤓ XLSX</button>
@@ -983,7 +1049,7 @@ dialog::backdrop{background:#0f2a4a66}
         </div>
         <div class="bulkgrp grp-actions">
           <button type="button" data-bulkaction="reindex" data-tip="Réindexer le compagnon sur les documents sélectionnés">↻ Réindexer</button>
-          <button type="button" data-bulktype data-tip="Affecter un type à tous les documents sélectionnés">🏷 Changer le type</button>
+          <button type="button" data-bulktype data-tip="Affecter un thème à tous les documents sélectionnés">🏷 Changer le thème</button>
         </div>
         <div class="bulk-zone-del">
           <button type="button" class="bulk-del" data-bulkdel data-tip="Supprimer définitivement les documents sélectionnés">🗑 Supprimer</button>
@@ -999,7 +1065,7 @@ dialog::backdrop{background:#0f2a4a66}
             <th class="thsort" data-sort="name">Nom du document PDF enrichi</th>
             <th class="thsort" data-sort="created">Créé le</th>
             <th class="thsort" data-sort="modified">Modifié le</th>
-            <th class="thsort" data-sort="type">Type de document <span class="ux" data-ux="11">11</span></th>
+            <th class="thsort" data-sort="type">Thème document <span class="ux" data-ux="11">11</span></th>
             <th class="thlumi thsort" data-sort="lumi"><img src="data:image/png;base64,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" width="24" height="24" alt="Compagnon Lumi" data-tip="Compagnon Lumi : activer ou désactiver le compagnon de lecture sur chaque document"></th>
             <th class="thsort" data-sort="statut">Statut</th>
             <th style="width:44px"></th>
@@ -1031,6 +1097,7 @@ dialog::backdrop{background:#0f2a4a66}
 <script type="module">
 // Types de la licence (Outils › Paramétrer le Compagnon) : pour AKTO, les branches professionnelles
 const TYPES = [
+  "Café Hôtel Restaurant",
   "Cafétérias",
   "Commerces de gros",
   "Guide",
@@ -1042,12 +1109,48 @@ const TYPES = [
   "À classer",
 ];
 const TCOL = ["#0f4c8a","#0aa39a","#e0702a","#6d4bd8","#c2185b","#2e7d32","#8d6e63","#00838f","#f9a825","#5c6bc0"];
-const tcol = t => t ? TCOL[TYPES.indexOf(t) % TCOL.length] : "#c9d3de";
+// Couleur fixe par type : ajouter un type ne change pas la couleur des autres
+const TYPE_COL = {"Cafétérias":"#0f4c8a","Commerces de gros":"#0aa39a","Guide":"#e0702a","Organismes de formation":"#6d4bd8",
+  "Propreté et services":"#c2185b","Santé":"#2e7d32","Services d'eau et d'assainissement":"#8d6e63","Travail mécanique du bois":"#00838f",
+  "À classer":"#f9a825","Café Hôtel Restaurant":"#5c6bc0"};
+const tcol = t => t ? (TYPE_COL[t] || TCOL[TYPES.indexOf(t) % TCOL.length]) : "#c9d3de";
+// Sous-thèmes de chaque thème (data/subtypes.json avec le serveur ; ces valeurs sinon). Un document
+// porte son sous-thème dans « sub » (vide = sans sous-thème). Menu à deux niveaux à gauche.
+const SUBTYPES = {
+  "Café Hôtel Restaurant": ["Cuisine", "Salle", "Direction"],
+  "Cafétérias": ["Direction", "Cuisine", "Service"],
+  "Commerces de gros": ["Achats et vente", "Informatique", "Maintenance et SAV", "Logistique"],
+  "Guide": ["Formation en entreprise", "Financement"],
+  "Organismes de formation": ["Accompagnement des apprenants", "Ingénierie pédagogique"],
+  "Propreté et services": ["Agents de service", "Encadrement"],
+  "Santé": ["Accompagnement des patients", "Soins"],
+  "Services d'eau et d'assainissement": ["Eau potable", "Assainissement"],
+  "Travail mécanique du bois": ["Achats", "Production"],
+};
+// Sous-thèmes d'un thème : ceux définis, plus ceux déjà portés par un document de ce thème
+function subsOf(t){
+  const s = new Set(SUBTYPES[t] || []);
+  DOCS.forEach(d => { if((d.type || "") === t && d.sub) s.add(d.sub); });
+  return [...s].sort((a, b) => a.localeCompare(b, "fr"));
+}
+async function loadSubtypes(){
+  let v = null;
+  if(_dbMode === "server"){ try{ const r = await fetch(`${DB_BASE}/subtypes.json`); if(r.ok) v = await r.json(); }catch(e){} }
+  else { try{ v = JSON.parse(localStorage.getItem("lumiva_maquette_subtypes_v1") || "null"); }catch(e){} }
+  if(v && typeof v === "object" && Object.keys(v).length){ for(const k of Object.keys(SUBTYPES)) delete SUBTYPES[k]; Object.assign(SUBTYPES, v); }
+}
+// Le thème change : le sous-thème n'est gardé que s'il existe dans le nouveau thème
+function fixSub(d){ if(d.sub && !subsOf(d.type || "").includes(d.sub)) d.sub = ""; }
 // ── Base de données fichiers ──────────────────────────────────────────────────
 // Quand le serveur local tourne (node server.js → http://127.0.0.1:5050),
 // les données sont lues/écrites dans data/documents/<id>/meta.json.
 // Sans serveur (ouverture directe du fichier), repli sur localStorage.
-const DB_BASE = "http://127.0.0.1:5050/api/data";
+// Adresse relative à la page : fonctionne sur le port 5050 comme derrière Compagnon V1
+// (http://127.0.0.1:5001/maquette-admin/, relais vers ce serveur) ; ouverte en file://,
+// la page essaie le serveur du 5050.
+const DB_BASE = location.protocol.startsWith("http")
+  ? new URL("api/data", location.href).href
+  : "http://127.0.0.1:5050/api/data";
 let _dbMode = "local"; // "server" | "local"
 
 async function dbProbe(){
@@ -1059,6 +1162,8 @@ async function dbProbe(){
   return false;
 }
 
+// États d'affichage jamais enregistrés (sinon « Lumi indexe… » resterait affiché après un rechargement)
+const NOSAVE = (k, v) => (k === "aiBusy" || k === "aiQueued") ? undefined : v;
 // Sauvegarde : PUT /api/data/documents/:id/meta.json  ou localStorage
 async function saveDocs(){
   if(_dbMode === "server"){
@@ -1067,12 +1172,12 @@ async function saveDocs(){
       try{
         await fetch(`${DB_BASE}/documents/${d.id}/meta.json`, {
           method:"PUT", headers:{"Content-Type":"application/json"},
-          body: JSON.stringify(d)
+          body: JSON.stringify(d, NOSAVE)
         });
       } catch(e){ console.warn("saveDocs fetch err", e); }
     }
   } else {
-    try{ localStorage.setItem("lumiva_maquette_docs_v1", JSON.stringify(DOCS)); } catch(e){}
+    try{ localStorage.setItem("lumiva_maquette_docs_v1", JSON.stringify(DOCS, NOSAVE)); } catch(e){}
   }
 }
 
@@ -1082,11 +1187,11 @@ async function saveDoc(d){
     try{
       await fetch(`${DB_BASE}/documents/${d.id}/meta.json`, {
         method:"PUT", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify(d)
+        body: JSON.stringify(d, NOSAVE)
       });
     } catch(e){ console.warn("saveDoc err", e); }
   } else {
-    try{ localStorage.setItem("lumiva_maquette_docs_v1", JSON.stringify(DOCS)); } catch(e){}
+    try{ localStorage.setItem("lumiva_maquette_docs_v1", JSON.stringify(DOCS, NOSAVE)); } catch(e){}
   }
 }
 
@@ -1104,12 +1209,27 @@ async function dbCreateDoc(doc){
   }
 }
 
+// PDF déposés dans le formulaire (nom → File), envoyés au serveur à la création :
+// ils sont rangés dans data/documents/<id>-<slug>/document.pdf, où Lumi (et Claude) peuvent les lire
+const PDF_FILES = new Map();
+async function uploadPdf(id, fname){
+  const file = PDF_FILES.get(fname);
+  if(_dbMode !== "server" || !file || !/\.pdf$/i.test(fname)) return false;
+  try{
+    const r = await fetch(`${DB_BASE}/documents/${id}/document.pdf`, {method:"PUT",
+      headers:{"Content-Type":"application/pdf", "X-File-Name": encodeURIComponent(fname)}, body:file});
+    if(!r.ok){ const j = await r.json().catch(() => ({})); toast(`PDF « ${fname} » non enregistré : ${j.error || r.status}`); return false; }
+    PDF_FILES.delete(fname);
+    return true;
+  } catch(e){ console.warn("uploadPdf", e); return false; }
+}
+
 // Suppression d'un document
 async function dbDeleteDoc(id){
   if(_dbMode === "server"){
     try{ await fetch(`${DB_BASE}/documents/${id}`, {method:"DELETE"}); } catch {}
   } else {
-    try{ localStorage.setItem("lumiva_maquette_docs_v1", JSON.stringify(DOCS)); } catch {}
+    try{ localStorage.setItem("lumiva_maquette_docs_v1", JSON.stringify(DOCS, NOSAVE)); } catch {}
   }
 }
 
@@ -1145,7 +1265,7 @@ async function loadDocs(){
       const docs = await Promise.all(index.map(({id}) =>
         fetch(`${DB_BASE}/documents/${id}/meta.json`).then(r => r.json())
       ));
-      DOCS.push(...docs.map(d => Object.assign({points:"",surCur:"",surMode:"none",aiState:"idle",related:[]}, d)));
+      DOCS.push(...docs.map(d => { delete d.aiBusy; delete d.aiQueued; return Object.assign({points:"",surCur:"",surMode:"none",aiState:"idle",related:[]}, d); }));
       console.log(`[DB] serveur – ${DOCS.length} documents chargés`);
       return;
     } catch(e){ console.warn("[DB] erreur serveur, repli localStorage", e); }
@@ -1162,6 +1282,7 @@ async function loadDocs(){
 
 const DOCS = [];
 await loadDocs();
+await loadSubtypes();
 // Initialiser les champs absents des documents existants + corriger les id NaN éventuels
 let _nextId = 1;
 DOCS.forEach((d, i) => {
@@ -1196,21 +1317,21 @@ const UX = [
  [3,"Un seul statut Actif / Inactif","Remplace la case « Actif » du compagnon et le bouton « Rendre inactif » enfoui dans les options avancées. Le basculer dit ce qu'il change : un document inactif disparaît aussi de la bibliothèque du compagnon.","dbl"],
  [4,"Plus de volets Actions et Options avancées","Tout est dans la fiche : champs modifiables sur place, statut, suppression et historique sous la couverture, rapport de surcharge sur la ligne du fichier, et trois boutons sous « Fichiers et liens » : landing page, LumivaStudio, radar d'engagement.","ux"],
  [6,"Sujet et mots clés modifiables sur place","Dans la fiche, le nom, le sujet (255 caractères) et les mots clés se modifient directement : mots clés retirés avec ✕, ajoutés avec Entrée.","ux"],
- [9,"Actions groupées","En cochant plusieurs documents : activer Lumi, réindexer, changer le type, rendre inactif, en une fois.","ux"],
- [10,"« Créer un document » dans le volet","Le formulaire de LumivaPDF (PDF, surcharge, type, titre, sujet, mots clés) s'ouvre dans le volet, sans quitter la liste. Le type présélectionné est celui de la colonne de gauche.","ux"],
- [11,"Champ « Type » dans la liste","Chaque document s'associe à un type directement depuis la liste (et depuis sa fiche), parmi les types de la licence : plus de « Défaut ». Un document sans type apparaît dans « Indéfini ».","dbl"],
+ [9,"Actions groupées","En cochant plusieurs documents : activer Lumi, réindexer, changer le thème, rendre inactif, en une fois.","ux"],
+ [10,"« Créer un document » dans le volet","Le formulaire de LumivaPDF (PDF, surcharge, thème, titre, sujet, mots clés) s'ouvre dans le volet, sans quitter la liste. Le thème présélectionné est celui de la colonne de gauche.","ux"],
+ [11,"Champ « Thème document » dans la liste","Chaque document s'associe à un thème directement depuis la liste (et depuis sa fiche), parmi les thèmes de la licence : plus de « Défaut ». Un document sans thème apparaît dans « Indéfini ».","dbl"],
  [13,"Suppression sécurisée","Le statut se change uniquement avec le bouton Actif sous la couverture. « Supprimer » demande de saisir le nom du document avant de confirmer.","ux"],
  [14,"Doublons détectés","Lumi signale un document qui semble en doublonner un autre et propose de le rendre inactif.","new"],
- [17,"Créer et modifier au même endroit","Le même formulaire sert à créer un document et à modifier ses informations (bouton « ✎ Modifier les informations »). Changer le titre, le sujet, les mots clés ou le type n'oblige pas à relancer l'enrichissement ; seul un nouveau PDF le relance.","ux"],
+ [17,"Créer et modifier au même endroit","Le même formulaire sert à créer un document et à modifier ses informations (bouton « ✎ Modifier les informations »). Changer le titre, le sujet, les mots clés ou le thème n'oblige pas à relancer l'enrichissement ; seul un nouveau PDF le relance.","ux"],
  [18,"Sujet et mots clés pré-remplis dès le dépôt","Dès que le PDF est déposé, Lumi propose un sujet (255 caractères au plus) et des mots clés, à accepter en un clic. Le récapitulatif montre aussi si le compagnon sera activé.","new"],
  [19,"« Annuler » en action discrète","Le bouton rouge « Retour à mes documents » devient un simple « Annuler » : le rouge reste réservé à la suppression.","ux"],
  [20,"Chaque action dans une pop-up","Les boutons de la fiche ouvrent une fenêtre au-dessus du volet : landing page avec aperçu en direct, éditeur du PDF enrichi, radar d'engagement, rapport de surcharge, historique, confirmations (inactif, suppression avec saisie du nom). On ne perd jamais la liste ni la fiche.","ux"],
- [15,"Colonne des types à gauche","Les types de la licence avec le nombre de documents de chacun : un clic filtre la liste. Les types vides restent visibles, grisés ; « Indéfini » regroupe les documents sans type. La liste se gère dans Outils › Paramétrer le Compagnon.","new"],
+ [15,"Colonne des thèmes à gauche","Les thèmes de la licence avec le nombre de documents de chacun : un clic filtre la liste. Les thèmes vides restent visibles, grisés ; « Indéfini » regroupe les documents sans thème. La liste se gère dans Outils › Paramétrer le Compagnon.","new"],
  [16,"Fiche du document en volet","Un clic sur un document ouvre sa fiche dans un volet de 70 % de l'écran, par-dessus la liste assombrie : la fiche a la place d'afficher ses onglets confortablement. Un clic à côté, Échap ou ✕ referme le volet.","ux"],
 ];
 const TAG = {dbl:["Fusion d'un doublon","t-dbl"],new:["Nouveau","t-new"],ux:["Ergonomie","t-ux"]};
 let pageSize = 25, pageNo = 1;
-let sel = 1, filter = "all", tab = "fiche", q = "", typ = "*", drawer = false, mode = "view", form = null;
+let sel = 1, filter = "all", tab = "fiche", q = "", typ = "*", sub = "*", drawer = false, mode = "view", form = null;
 let sortCol = "modified", sortDir = -1; // -1 = décroissant, 1 = croissant
 const checked = new Set();
 const $ = id => document.getElementById(id);
@@ -1228,12 +1349,66 @@ function renderTypes(){
   const n = t => DOCS.filter(d => d.type === t).length;
   const item = (k, label, c, color) => `<li><button type="button" data-typ="${esc(k)}" class="${typ===k?"on":""} ${c?"":"zero"}"><i class="dot" style="background:${color}"></i><span>${esc(label)}</span><em>${c}</em></button></li>`;
   const used = TYPES.filter(t => n(t)), empty = TYPES.filter(t => !n(t));
+  // Sous-thèmes : fenêtre qui s'ouvre à droite du thème au survol (ou au clavier), avec leur
+  // nombre et « Sans sous-thème » s'il en reste ; un clic filtre la liste (placeFlyout)
+  const flyout = t => {
+    const docsT = DOCS.filter(d => (d.type || "") === t), list = subsOf(t);
+    if(!list.length) return "";
+    const none = docsT.filter(d => !d.sub).length;
+    const b = (k, label, c, cls = "") => `<button type="button" role="menuitem" class="subt ${cls} ${typ===t && sub===k?"on":""} ${c?"":"zero"}" data-typ="${esc(t)}" data-sub="${esc(k)}"><span>${esc(label)}</span><em>${c}</em></button>`;
+    return `<div class="flyout" role="menu" aria-label="Sous-thèmes de ${esc(t)}"><div class="flyhead"><i class="dot" style="background:${tcol(t)}"></i>${esc(t)}</div>`
+      + list.map(s => b(s, s, docsT.filter(d => d.sub === s).length)).join("")
+      + (none ? b("", "Sans sous-thème", none, "nosub") : "") + `</div>`;
+  };
+  const itemT = (t, c, color) => {
+    const fly = flyout(t);
+    let h = item(t, t, c, color);
+    if(typ === t && sub !== "*") h = h.replace(`<span>${esc(t)}</span>`, `<span>${esc(t)}<small class="cursub">› ${esc(sub || "Sans sous-thème")}</small></span>`);
+    return fly ? h.replace("<li>", '<li class="flywrap">').replace('<button type="button"', '<button type="button" aria-haspopup="menu"').replace(/<\/li>$/, fly + "</li>") : h;
+  };
   $("types").innerHTML = item("*", "Tous les documents", DOCS.length, "var(--navy)")
     + item("", "Indéfini", n(""), "#e0a100") + '<li class="sep"></li>'
-    + used.map(t => item(t, t, n(t), tcol(t))).join("") + (empty.length ? '<li class="sep"></li>' : "")
-    + empty.map(t => item(t, t, 0, "#d5dce4")).join("");
-  if($("listtitle")) $("listtitle").textContent = typ === "*" ? "Tous les documents" : typ === "" ? "Indéfini" : typ;
+    + used.map(t => itemT(t, n(t), tcol(t))).join("") + (empty.length ? '<li class="sep"></li>' : "")
+    + empty.map(t => itemT(t, 0, "#d5dce4")).join("");
+  if($("listtitle")) $("listtitle").textContent = typ === "*" ? "Tous les documents" : typ === "" ? "Indéfini" : sub === "*" ? typ : `${typ} › ${sub || "Sans sous-thème"}`;
 }
+// Fenêtre des sous-thèmes : à droite du thème survolé, gardée dans l'écran
+function placeFlyout(li){
+  const f = li.querySelector(":scope > .flyout"); if(!f) return;
+  const r = li.getBoundingClientRect();
+  f.style.left = (r.right - 4) + "px"; f.style.top = r.top + "px";
+  requestAnimationFrame(() => {
+    const h = f.offsetHeight, w = f.offsetWidth;
+    f.style.top = Math.max(8, Math.min(r.top - 6, innerHeight - h - 8)) + "px";
+    if(r.right - 4 + w > innerWidth - 8) f.style.left = Math.max(8, r.left - w + 4) + "px";
+  });
+}
+// Ouverture et fermeture avec délais : la fenêtre s'ouvre quand la souris s'arrête 120 ms sur un
+// thème ; une fois ouverte, on ne passe à un autre thème que si la souris s'y arrête 300 ms (le
+// traverser en diagonale pour rejoindre la fenêtre ne la change pas) ; elle se ferme 400 ms après
+// que la souris a quitté le menu et la fenêtre
+let flyOpen = null, flyTimer = null;
+function flyShow(li){
+  clearTimeout(flyTimer);
+  if(flyOpen === li) return;
+  if(flyOpen) flyOpen.classList.remove("show");
+  flyOpen = li; placeFlyout(li); li.classList.add("show");
+}
+function flyHide(delay){
+  clearTimeout(flyTimer);
+  flyTimer = setTimeout(() => { if(flyOpen){ flyOpen.classList.remove("show"); flyOpen = null; } }, delay);
+}
+$("types").addEventListener("mousemove", e => {
+  if(flyOpen && !flyOpen.isConnected) flyOpen = null;               // menu redessiné (après un clic)
+  const li = e.target.closest("li.flywrap");
+  if(li && li === flyOpen){ clearTimeout(flyTimer); return; }       // dans le thème ouvert ou sa fenêtre
+  clearTimeout(flyTimer);                                           // chaque mouvement relance l'attente
+  if(li) flyTimer = setTimeout(() => flyShow(li), flyOpen ? 300 : 120);
+  else if(flyOpen) flyTimer = setTimeout(() => flyHide(0), 400);
+});
+$("types").addEventListener("mouseleave", () => { if(flyOpen) flyHide(400); else clearTimeout(flyTimer); });
+$("types").addEventListener("focusin", e => { const li = e.target.closest("li.flywrap"); if(li) flyShow(li); });
+$("types").addEventListener("focusout", e => { if(!$("types").contains(e.relatedTarget)) flyHide(0); });
 function sortKey(d, col){
   if(col === "name")     return fold(d.name);
   if(col === "created")  return createdOf(d) || "";
@@ -1246,7 +1421,7 @@ function sortKey(d, col){
 function visible(){
   const f = FILTERS.find(x => x[0]===filter)[2];
   const n = q.toLowerCase();
-  const rows = DOCS.filter(f).filter(d => typ === "*" || d.type === typ).filter(d => !n || fold([d.name, d.file, d.type || "Indéfini", ...(d.kwSet || d.kw), d.subj || "", d.d || "", createdOf(d) || ""].join(" ")).includes(fold(n)));
+  const rows = DOCS.filter(f).filter(d => typ === "*" || d.type === typ).filter(d => typ === "*" || sub === "*" || (d.sub || "") === sub).filter(d => !n || fold([d.name, d.file, d.type || "Indéfini", d.sub || "", ...(d.kwSet || d.kw), d.subj || "", d.d || "", createdOf(d) || ""].join(" ")).includes(fold(n)));
   rows.sort((a, b) => {
     const ka = sortKey(a, sortCol), kb = sortKey(b, sortCol);
     return ka < kb ? -sortDir : ka > kb ? sortDir : 0;
@@ -1262,12 +1437,12 @@ function renderRows(){
     + `<button type="button" data-pg="${pageNo+1}" ${pageNo===pages?"disabled":""} aria-label="Page suivante">›</button><button type="button" data-pg="${pages}" ${pageNo===pages?"disabled":""} aria-label="Dernière page">»</button>`;
   $("rows").innerHTML = shown.map(d => {
     const [ll, lc] = LUMI[d.lumi];
-    return `<tr data-id="${d.id}" class="${drawer && d.id===sel?"sel":""}">
+    return `<tr data-id="${d.id}" class="${drawer && d.id===sel?"sel":""} ${d.aiBusy?"ai-row":""}">
       <td><input type="checkbox" data-c="${d.id}" ${checked.has(d.id)?"checked":""} aria-label="Sélectionner"></td>
-      <td><div class="dname"><span class="pdfico" data-openpdf="${d.id}" data-tip="Ouvrir le PDF enrichi dans un nouvel onglet" role="button">PDF</span><span>${esc(d.name)}<small>${d.pages} pages${d.dup?" · doublon probable":""}</small></span>${_sameFile(d)?`<span class="file-dup-ico" data-tip="Doublon potentiel : un autre document utilise le même fichier PDF (${esc(d.file||'')})">⚠</span>`:""}</div></td>
+      <td><div class="dname"><span class="pdfico" data-openpdf="${d.id}" data-tip="Ouvrir le PDF enrichi dans un nouvel onglet" role="button">PDF</span><span>${esc(d.name)}<small>${d.pages} pages${d.dup?" · doublon probable":""}${d.aiBusy?'<span class="aibusy">Lumi indexe…</span>':d.aiQueued?'<span class="aiwait">⏳ En attente de Lumi</span>':""}</small></span>${_sameFile(d)?`<span class="file-dup-ico" data-tip="Doublon potentiel : un autre document utilise le même fichier PDF (${esc(d.file||'')})">⚠</span>`:""}</div></td>
       <td class="date">${createdOf(d)}</td>
       <td class="date">${d.d}</td>
-      <td><div class="typesel-wrap"><button type="button" class="typesel ${d.type?"":"none"}" data-settype="${d.id}" aria-label="Type du document" data-typeval="${esc(d.type)}">${d.type?esc(d.type):"Indéfini"}</button></div></td>
+      <td><div class="typesel-wrap"><button type="button" class="typesel ${d.type?"":"none"}" data-settype="${d.id}" aria-label="Thème du document" data-typeval="${esc(d.type)}">${d.type?esc(d.type):"Indéfini"}</button>${d.sub?`<small class="subline" title="Sous-thème">› ${esc(d.sub)}</small>`:""}</div></td>
       <td><div class="lumicell"><button type="button" class="switch lumi ${d.lumi==="off"?"":"on"}" data-lumirow="${d.id}" data-tip="${d.lumi==="off"?"Activer le compagnon Lumi sur ce document":"Désactiver le compagnon Lumi sur ce document"}"><i></i>${d.lumi==="off"?"Inactif":"Actif"}</button></div></td>
       <td><button type="button" class="switch ${d.active?"on":""}" data-actrow="${d.id}" data-tip="${d.active?"Rendre le document inactif":"Rendre le document actif"}"><i></i>${d.active?"Actif":"Inactif"}</button></td>
       <td class="tdmore"><button type="button" class="morebtn" data-more="${d.id}" data-tip="Actions" aria-label="Actions">⋯</button></td></tr>`;
@@ -1316,7 +1491,7 @@ function pane(d){
     <div class="box"><h4>Notions importantes <span class="ai-badge">✦ IA</span></h4>${d.kwSet && d.kwSet.length ? `<div class="kw">${d.kwSet.map(k=>`<span>${esc(k)}</span>`).join("")}</div>` : `<p style="color:var(--muted)">Aucune notion renseignée</p>`}
       ${d.kwSet && d.kwSet.length ? "" : `<div class="sug"><div class="lbl">✦ Proposées par Lumi</div><div class="kw">${d.kw.map(k=>`<span>${esc(k)}</span>`).join("")}</div>
         <div class="row"><button class="go" type="button" data-takekw="${d.id}">Tout accepter</button><button type="button" id="editinfo3">Choisir</button></div></div>`}</div>
-    <div class="box"><h4>Type de document ${ux(11)}</h4>
+    <div class="box"><h4>Thème document ${ux(11)}</h4>
       <select data-settype="${d.id}" style="width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit">${["", ...TYPES].map(t=>`<option value="${esc(t)}" ${t===d.type?"selected":""}>${t||"Indéfini"}</option>`).join("")}</select></div>`;
   if(tab==="fichiers") return `<div class="files row3">
       <div class="file"><span class="ic">📄</span><div class="fname"><b>PDF initial</b></div><div class="acts"><button type="button" aria-label="Voir" data-openfile="initial" data-tip="Ouvrir le PDF initial dans un nouvel onglet">👁</button><button type="button" aria-label="Copier le lien" data-pop="link-initial" data-tip="Copier le lien du PDF initial">⧉</button></div></div>
@@ -1362,6 +1537,7 @@ function renderSide(){
   const prevScroll = (() => { const sb = $("side").querySelector(".sidebody.scroll"); return sb ? sb.scrollTop : 0; })();
   $("side").classList.remove("wide");
   const d = DOCS.find(x => x.id===sel);
+  if(!d){ $("side").classList.remove("open"); $("scrim").classList.remove("on"); return; } // aucun document sélectionné (ex. id 1 absent de la base)
   $("side").classList.toggle("open", drawer);
   $("scrim").classList.toggle("on", drawer);
   // Résumé, notions importantes et points importants modifiables sur place
@@ -1405,16 +1581,17 @@ function renderSide(){
               <input type="text" class="inl" data-name="${d.id}" value="${esc(d.name)}" maxlength="120" placeholder="Nom du document">
             </div>
             <div class="form-field" style="width:180px">
-              <label>Type ${ux(11)}</label>
-              ${typeCombo("doc:"+d.id, d.type)}
+              <label>Thème document ${ux(11)}</label>
+              ${typeCombo("doc:"+d.id, d.type, "Indéfini", d.sub)}
             </div>
           </div>
 
           <!-- Contenu IA -->
           <div class="form-section-title sec-contenu">Contenu <span class="ai-badge" style="font-size:10px">✦ IA</span></div>
+          ${d.aiBusy || d.aiQueued ? `<div class="ai-banner"><span class="lb-spin" style="width:16px;height:16px;border:2px solid #d9cff7;border-top-color:#6d4bd8;border-radius:50%;animation:spin .8s linear infinite;flex:none"></span><div>${d.aiBusy ? "Lumi lit ce PDF en arrière-plan" : "Ce PDF est dans la file d'attente de Lumi"}<small>Le résumé, les points importants et les notions se rempliront tout seuls (1 à 2 min). Vous pouvez fermer cette fiche.</small></div></div>` : ""}
 
           <div class="form-field">
-            <label>Résumé</label>
+            <label>Résumé <button type="button" class="speakbtn" data-speak data-tip="Écouter le résumé" aria-label="Écouter le résumé">🔊</button></label>
             <textarea class="inl" data-subj="${d.id}" maxlength="255" rows="${subjTxt ? 3 : 2}" placeholder="Aucun résumé renseigné">${esc(subjTxt)}</textarea>
             <div class="inlfoot"><span data-subjcnt>${subjTxt.length}</span> / 255${subjTxt ? ` · <button type="button" class="lnk" data-subjclear="${d.id}">Effacer</button>` : ""}</div>
           </div>
@@ -1467,8 +1644,8 @@ const SAMPLE = {file:"document-exemple.pdf", title:"Exemple de document", pages:
 function openForm(m, d){
   mode = m; drawer = true;
   form = m === "edit"
-    ? {id:d.id, file:d.file, title:d.name, subject:d.subj||"", points:d.points||"", kw:[...(d.kwSet||[])], related:[...(d.related||[])], type:d.type, sur:"lib", hideLinks:false, hideTips:false, lumi:d.lumi!=="off", pages:d.pages, sugg:{summary:d.summary, kw:d.kw}, newPdf:false, aiState:undefined}
-    : {file:"", title:"", subject:"", points:"", kw:[], related:[], type: typ==="*" ? "" : typ, sur:"none", hideLinks:false, hideTips:false, lumi:true, index:true, pages:null, sugg:null, aiState:undefined};
+    ? {id:d.id, file:d.file, title:d.name, subject:d.subj||"", points:d.points||"", kw:[...(d.kwSet||[])], related:[...(d.related||[])], type:d.type, sub:d.sub||"", sur:"lib", hideLinks:false, hideTips:false, lumi:d.lumi!=="off", pages:d.pages, sugg:{summary:d.summary, kw:d.kw}, newPdf:false, aiState:undefined}
+    : {file:"", title:"", subject:"", points:"", kw:[], related:[], type: typ==="*" ? "" : typ, sub:"", sur:"none", hideLinks:false, hideTips:false, lumi:true, index:true, pages:null, sugg:null, aiState:undefined};
   renderRows(); renderSide();
 }
 function renderForm(){
@@ -1480,10 +1657,10 @@ function renderForm(){
   const sur = [["none","Aucun fichier de surcharge","Générer le PDF sans fichier de données complémentaire."],["lib","Choisir un fichier de surcharge en bibliothèque","Sélectionner un fichier XLSX déjà disponible."],["new","Utiliser un nouveau fichier de surcharge","Télécharger un fichier XLS, XLSX ou CSV depuis le PC."]];
   const isMultiCreate = !edit && f.files && f.files.length > 1;
   const missing = isMultiCreate
-    ? [!f.file && "le PDF", !f.type && "le type", ((f.sur==="lib" && !f.surPick) || (f.sur==="new" && !f.surNew)) && "le fichier de surcharge"].filter(Boolean)
-    : [!f.file && "le PDF", !f.title && "le nom", !f.type && "le type", ((f.sur==="lib" && !f.surPick) || (f.sur==="new" && !f.surNew)) && "le fichier de surcharge"].filter(Boolean);
+    ? [!f.file && "le PDF", !f.type && "le thème", ((f.sur==="lib" && !f.surPick) || (f.sur==="new" && !f.surNew)) && "le fichier de surcharge"].filter(Boolean)
+    : [!f.file && "le PDF", !f.title && "le nom", !f.type && "le thème", ((f.sur==="lib" && !f.surPick) || (f.sur==="new" && !f.surNew)) && "le fichier de surcharge"].filter(Boolean);
   const steps = isMultiCreate
-    ? [["PDFs déposés ("+f.files.length+")", true], ["Type choisi", !!f.type], ...(f.index ? [["Indexation", false]] : []), ["Enrichissement", f.stage === 2], ...(f.lumi ? [["Compagnon Lumi", false]] : [])]
+    ? [["PDFs déposés ("+f.files.length+")", true], ["Thème choisi", !!f.type], ...(f.index ? [["Indexation", false]] : []), ["Enrichissement", f.stage === 2], ...(f.lumi ? [["Compagnon Lumi", false]] : [])]
     : [["PDF déposé", !!f.file], ["Informations", !!(f.title && f.type)], ...(f.index ? [["Indexation", false]] : []), ["Enrichissement", f.stage === 2], ...(f.lumi ? [["Compagnon Lumi", false]] : [])];
   $("side").innerHTML = `
     <div class="sidehead"><div class="crumb">${edit ? "Modifier un document" : "Créer un document"} ${ux(17)}</div><button type="button" class="close" id="sideclose" aria-label="Fermer">✕</button></div>
@@ -1522,8 +1699,11 @@ function renderForm(){
                 : `<input type="text" class="inl" id="ftitle" value="${esc(f.title)}" maxlength="120" placeholder="Titre du document">`}
             </div>
             <div class="form-field" style="width:180px">
-              <label>Type <span class="req">*</span></label>
-              ${typeCombo("form", f.type, "Choisir…")}<input type="hidden" id="ftype" value="${esc(f.type)}">
+              <label>Thème document <span class="req">*</span></label>
+              ${typeCombo("form", f.type, "Choisir…", f.sub)}<input type="hidden" id="ftype" value="${esc(f.type)}">
+              ${f.typeAi && f.type ? `<div class="inlfoot" style="text-align:left"><span class="ai-filled">✦ Proposé par Lumi</span></div>`
+                : f.typeSugg && f.typeSugg !== f.type ? `<div class="inlfoot" style="text-align:left"><button type="button" class="lnk ai-filled" data-typesugg>✦ Lumi propose « ${esc(f.typeSugg)} »</button></div>`
+                : f.aiState === "running" && !f.type ? `<div class="inlfoot" style="text-align:left"><em>✦ Lumi cherche le thème…</em></div>` : ""}
             </div>
           </div>
 
@@ -1532,11 +1712,11 @@ function renderForm(){
           <div class="form-section-title sec-contenu">Contenu <span class="ai-badge" style="font-size:10px" title="Pré-rempli par Lumi">✦ IA</span></div>
 
           ${isMultiCreate ? `
-          <div class="multi-name-info" style="margin-bottom:4px">📄 Le résumé, les points importants, les notions et les documents liés seront définis pour chaque document après création</div>
+          <div class="multi-name-info" style="margin-bottom:4px">✦ Lumi remplira le résumé, les points importants, les notions et les documents liés de chaque document à partir de son PDF</div>
           ` : `
           <div class="form-field">
-            <label>Résumé</label>
-            ${f.aiState === "running" ? `<div class="ai-thinking" id="ai-subj-spin"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span> <em>Lumi analyse le document…</em></div>` : ""}
+            <label>Résumé <button type="button" class="speakbtn" data-speak data-tip="Écouter le résumé" aria-label="Écouter le résumé">🔊</button></label>
+            ${f.aiState === "running" ? `<div class="ai-thinking" id="ai-subj-spin"><span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span> <em>${f.aiLong ? "Lumi lit le PDF et propose le thème… (1 à 2 min)" : "Lumi analyse le document…"}</em></div>` : ""}
             <textarea class="inl${f.aiState==="running"?" ai-loading":""}" id="fsubj" maxlength="255" rows="3" placeholder="Résumé du document (255 caractères max)">${esc(f.subject)}</textarea>
             <div class="inlfoot"><span id="fcnt">${f.subject.length}</span> / 255${f.aiState==="done"&&f.subject?` <span class="ai-filled">✦ Proposé par Lumi · <button type="button" class="lnk" id="fclearai">Effacer</button></span>`:""}</div>
           </div>
@@ -1602,7 +1782,7 @@ function renderForm(){
 function recapStep1(f, steps, missing, edit){
   const isMulti = !edit && f.files && f.files.length > 1;
   const nbDocs = isMulti ? f.files.length : 1;
-  const missingMulti = isMulti ? [!f.type && "le type", ((f.sur==="lib" && !f.surPick) || (f.sur==="new" && !f.surNew)) && "le fichier de surcharge"].filter(Boolean) : missing;
+  const missingMulti = isMulti ? [!f.type && "le thème", ((f.sur==="lib" && !f.surPick) || (f.sur==="new" && !f.surNew)) && "le fichier de surcharge"].filter(Boolean) : missing;
   return `<aside class="recap proc">
         <div class="k">Récapitulatif et estimation</div>
         ${isMulti
@@ -1671,35 +1851,26 @@ let _mcFiles = [];
 
 // Détection de doublons par nom de fichier PDF
 // Détecte si un document partage son nom de fichier avec un autre document en base
-// Extrait les mots significatifs d'un nom de fichier (sans extension, >3 lettres)
-function _fileWords(fname){
-  return fold(fname).replace(/\.pdf$/i,'').split(/[-_\s.]+/).filter(w => w.length > 3);
+// Clé de comparaison : sans accents, sans extension, séparateurs normalisés
+// ex. "Commerces-de-gros_Fiche.pdf" et "Commerces de gros Fiche" → "commerces de gros fiche"
+function _dupKey(t){
+  return fold(t || '').replace(/\.(pdf|zip)$/i,'').replace(/[^a-z0-9]+/g,' ').trim();
 }
 // Teste si un fichier déposé correspond à un doc existant :
-// — nom de fichier identique (exact), OU
-// — au moins 2 mots communs entre le nom du fichier et le nom du document
+// — même fichier PDF (nom identique, casse et séparateurs ignorés), OU
+// — nom de fichier identique au nom d'un document existant
 function _fileMatchesDocs(fname){
-  const fl = fname.toLowerCase();
-  if(DOCS.some(d => d.file && d.file.toLowerCase() === fl)) return true;
-  const fw = _fileWords(fname);
-  if(fw.length < 2) return false;
-  return DOCS.some(d => {
-    const dw = _fileWords(d.name || '');
-    return fw.filter(w => dw.includes(w)).length >= 2;
-  });
+  const k = _dupKey(fname);
+  if(!k) return false;
+  return DOCS.some(d => (d.file && _dupKey(d.file) === k) || _dupKey(d.name) === k);
 }
 function _sameFile(d){
-  if(!d.file && !d.name) return false;
-  if(d.file){
-    const f = d.file.toLowerCase();
-    if(DOCS.some(o => o.id !== d.id && o.file && o.file.toLowerCase() === f)) return true;
-    const fw = _fileWords(d.file);
-    if(fw.length >= 2 && DOCS.some(o => o.id !== d.id && fw.filter(w => _fileWords(o.name||'').includes(w)).length >= 2)) return true;
-  }
-  return false;
+  if(!d.file) return false;
+  const k = _dupKey(d.file);
+  return DOCS.some(o => o.id !== d.id && o.file && _dupKey(o.file) === k);
 }
 function _dupFiles(fnames){
-  return new Set((Array.isArray(fnames) ? fnames : [fnames]).filter(n => _fileMatchesDocs(n)));
+  return new Set((Array.isArray(fnames) ? fnames : [fnames]).filter(n => _fileMatchesDocs(n)).map(n => n.toLowerCase()));
 }
 
 // --- Variables du dialog multi-enrichissement ---
@@ -1714,11 +1885,14 @@ function openMultiConfirm(){
   // Capturer les paramètres du formulaire maintenant (avant tout close/reset)
   _mcBatchParams = {
     type: form.type || "À classer",
+    sub: form.type ? (form.sub || "") : "",
     lumi: !!form.lumi,
     related: form.related ? form.related.slice() : [],
     kw: form.kw ? form.kw.slice() : []
   };
   _buildMultiConfirmDOM();
+  $("mc-title").textContent = "Étape 1 · Confirmer l'enrichissement";
+  $("mc-sub").textContent = "Vérifiez et ajustez avant de consommer vos jetons";
   $("multiconf").showModal();
 }
 
@@ -1842,12 +2016,71 @@ function _mcDoLaunch(){
   _mcRunBatch(0, actives, p);
 }
 
-function _mcRunBatch(idx, actives, p){
+function _mcRunBatch(idx, actives, p, lumi = {}){
   const lbl = document.getElementById("mc-wait-label");
   const sub = document.getElementById("mc-wait-sub");
 
-  if(idx >= actives.length){
-    // Tout est traité : créer tous les docs d'un coup, fermer, recharger
+  if(idx >= actives.length){ _mcShowFinal(actives, p, lumi); return; }
+
+  // Mettre à jour le patienteur
+  const fname = actives[idx];
+  if(lbl) lbl.textContent = `Document ${idx + 1} sur ${actives.length}…`;
+  if(sub) sub.textContent = fname.replace(/\.(pdf|zip)$/i,"").replace(/[-_]+/g," ");
+
+  // Lumi lit l'analyse du PDF (document.md de Compagnon V1) ; au moins 700 ms par document
+  Promise.all([fetchLumiData(fname), new Promise(r => setTimeout(r, 700))]).then(([data]) => {
+    if(data && data.summary) lumi[fname] = data;
+    _mcRunBatch(idx + 1, actives, p, lumi);
+  });
+}
+
+// Étape 2 de la création multiple : résultat de l'enrichissement, accord sur le décompte des jetons,
+// puis finalisation (comme « J'accepte d'être décompté… » + « Finaliser le document » pour un seul PDF)
+const _mcPages = (fname, lumi) => (lumi[fname] && lumi[fname].pages) || 1 + (fname.length % 9);
+function _mcShowFinal(actives, p, lumi){
+  const box = $("multiconf");
+  box.querySelectorAll("#mc-body,#mc-foot").forEach(el => el.remove());
+  $("mc-title").textContent = "Étape 2 · Finaliser les documents";
+  $("mc-sub").textContent = "Vérifiez le résultat et acceptez le décompte des jetons";
+  const tot = actives.reduce((s, f) => s + _mcPages(f, lumi), 0);
+  const nLumi = actives.filter(f => lumi[f]).length;
+  const body = document.createElement("div");
+  body.id = "mc-body";
+  body.style.cssText = "padding:18px 20px;overflow:auto;flex:1;background:#fff";
+  body.innerHTML = `
+    <div class="okbox" style="margin-bottom:14px">Les ${actives.length} PDF enrichis sont prêts. ${nLumi ? `✦ Lumi a rempli ${nLumi} fiche${nLumi>1?"s":""}` : "Lumi n'a trouvé aucune analyse"}${nLumi && nLumi < actives.length ? ` · ${actives.length - nLumi} sans analyse (champs IA à remplir)` : ""}.</div>
+    <table class="mc-table"><thead><tr><th>Document</th><th>Champs IA</th><th>Pages</th><th>Jetons</th></tr></thead><tbody>
+      ${actives.map(f => `<tr><td>📄 ${esc(f.replace(/\.(pdf|zip)$/i,""))}</td><td>${lumi[f] ? '<span class="ai-filled">✦ Remplis par Lumi</span>' : '<span style="color:var(--muted)">Sans analyse</span>'}</td><td>${_mcPages(f, lumi)}</td><td>${_mcPages(f, lumi)}</td></tr>`).join("")}
+    </tbody><tfoot><tr><td colspan="3"><b>${actives.length} document${actives.length>1?"s":""}</b></td><td><b>${tot} jeton${tot>1?"s":""}</b></td></tr></tfoot></table>
+    <div class="mc-credits-bar" style="margin-top:14px"><span>Crédits disponibles</span><b>248 jetons</b><span style="margin-left:auto">Après finalisation : <b>${248 - tot}</b> jetons</span></div>${nLumi < actives.length ? `
+    <p style="margin:12px 0 0;font-size:12.5px;color:var(--muted)">✦ Les documents sans analyse seront lus par Lumi juste après la création (jusqu'à 2 min par PDF) : leurs champs IA se rempliront tout seuls.</p>` : ""}`;
+  box.querySelector("header").after(body);
+  const foot = document.createElement("div");
+  foot.id = "mc-foot";
+  foot.style.cssText = "display:flex;flex-direction:column;gap:12px;padding:14px 20px;border-top:1px solid var(--line);background:#fafbfd;border-radius:0 0 16px 16px";
+  foot.innerHTML = `<label class="mc-consent" id="mc-consent"><input type="checkbox" id="mc-credit"><span><b>J'accepte d'être décompté de ${tot} jeton${tot>1?"s":""}</b><small>${actives.length} document${actives.length>1?"s":""} · il vous restera ${248 - tot} jetons</small></span></label>
+    <div style="display:flex;justify-content:flex-end;gap:8px;align-items:center"><span class="note" id="mc-hint" style="margin-right:auto;color:var(--amber);font-weight:700">↑ Cochez la case pour finaliser</span><button type="button" class="sbtn" id="mc-cancel2">Annuler</button><button type="button" class="btn primary" id="mc-final" aria-disabled="true" style="opacity:.5;cursor:not-allowed">Finaliser les ${actives.length} document${actives.length>1?"s":""}</button></div>`;
+  body.after(foot);
+  const ok = $("mc-final");
+  $("mc-credit").addEventListener("change", e => {
+    const on = e.target.checked;
+    ok.setAttribute("aria-disabled", on ? "false" : "true"); ok.style.opacity = on ? "" : ".5"; ok.style.cursor = on ? "" : "not-allowed";
+    $("mc-consent").classList.toggle("on", on); $("mc-hint").style.visibility = on ? "hidden" : "";
+  });
+
+  $("mc-cancel2").addEventListener("click", () => { box.close(); toast("Création annulée : aucun jeton décompté"); });
+  ok.addEventListener("click", () => {
+    if(ok.getAttribute("aria-disabled") === "true"){   // case pas cochée : on attire l'œil dessus
+      const c = $("mc-consent"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); return;
+    }
+    ok.setAttribute("aria-disabled", "true");          // pas de double création
+    _mcCreate(actives, p, lumi);
+  });
+}
+
+function _mcCreate(actives, p, lumi){
+  {
+    // Tout est validé : créer tous les docs d'un coup, fermer, recharger
     const now = new Date();
     const dd = String(now.getDate()).padStart(2,"0"), mm = String(now.getMonth()+1).padStart(2,"0"), yy = now.getFullYear();
     const hh = String(now.getHours()).padStart(2,"0"), mi = String(now.getMinutes()).padStart(2,"0");
@@ -1855,29 +2088,36 @@ function _mcRunBatch(idx, actives, p){
     actives.slice().reverse().forEach(fname => {
       const name = fname.replace(/\.(pdf|zip)$/i,"").replace(/[-_]+/g," ");
       const id = DOCS.length ? Math.max(...DOCS.map(d => d.id).filter(x => !isNaN(x))) + 1 : 1;
-      DOCS.unshift({id, created:dateStr, name, file:fname, type:p.type, d:dateStr, h:timeStr, active:true,
-        lumi:p.lumi?"draft":"off", pages:1+(fname.length%9), links:0, anom:0,
+      const doc = {id, created:dateStr, name, file:fname, type:p.type, sub:p.sub||"", d:dateStr, h:timeStr, active:true,
+        lumi:p.lumi?"draft":"off", pages:_mcPages(fname, lumi), links:0, anom:0,
         summary:SAMPLE.summary, kw:SAMPLE.kw, kwSet:p.kw||[], subj:"", points:"", related:p.related||[],
-        q:[], stats:{dl:0,readers:0,questions:0,profile:0}, top:[], notions:[], warnings:[]});
+        q:[], stats:{dl:0,readers:0,questions:0,profile:0}, top:[], notions:[], warnings:[]};
+      lumiToDoc(lumi[fname], doc);
+      DOCS.unshift(doc);
     });
-    saveDocs();
+    // Documents liés : calculés une fois tous les documents du lot présents
+    actives.forEach(fname => {
+      const doc = DOCS.find(d => d.file === fname && lumi[fname]);
+      if(doc && !(p.related||[]).length) doc.related = suggestRelated(doc.kwSet, doc.id);
+    });
+    saveDocs().then(async () => {
+      const toAnalyse = [];
+      for(const fname of actives){
+        const doc = DOCS.find(d => d.file === fname); if(!doc) continue;
+        const up = await uploadPdf(doc.id, fname);
+        if(up && !lumi[fname]) toAnalyse.push(doc);
+      }
+      analyseDocs(toAnalyse);
+    });
     // Fermer le dialog PUIS recharger le tableau
     $("multiconf").close();
     setTimeout(function(){
       mode = "view"; form = null; drawer = false; filter = "all"; typ = "*";
       all();
-      toast(`✓ ${actives.length} document${actives.length>1?"s":""} créé${actives.length>1?"s":""} · Lumi prépare les compagnons`);
+      const nLumi = Object.keys(lumi).length;
+      toast(`✓ ${actives.length} document${actives.length>1?"s":""} créé${actives.length>1?"s":""} · ✦ Lumi a rempli ${nLumi} fiche${nLumi>1?"s":""}${nLumi<actives.length?` (${actives.length-nLumi} sans analyse)`:""}`);
     }, 200);
-    return;
   }
-
-  // Mettre à jour le patienteur
-  const fname = actives[idx];
-  if(lbl) lbl.textContent = `Document ${idx + 1} sur ${actives.length}…`;
-  if(sub) sub.textContent = fname.replace(/\.(pdf|zip)$/i,"").replace(/[-_]+/g," ");
-
-  // Simuler le traitement (~700ms par doc)
-  setTimeout(function(){ _mcRunBatch(idx + 1, actives, p); }, 700);
 }
 
 // Dépôt du PDF : bouton Parcourir (vrai sélecteur de fichier) ou glisser-déposer sur la zone
@@ -1951,20 +2191,122 @@ function runAiFill(sugg){
   }, 900);
 }
 
-// fetchLumiData(slug) : appelle GET /admin/api/<lid>/documents/<slug>/lumi-data
-// Renvoie une Promise avec {summary, points_cles, keywords} ou null.
-// En mode maquette (pas de serveur V1 sur localhost), retourne null immédiatement.
-const IS_V1 = location.hostname === "127.0.0.1" || location.hostname === "localhost";
-function fetchLumiData(slug){
-  if(!IS_V1) return Promise.resolve(null); // maquette autonome : pas de serveur Flask
-  const lid = window.LUMI_LID || "akto";
-  return fetch(`/admin/api/${lid}/documents/${slug}/lumi-data`, {credentials:"include"})
+// fetchLumiData(fname) : GET /api/data/lumi-data?file=<nom du PDF>
+// server.js lit le document.md rédigé par Claude dans Compagnon V1 (même source que /lumi-data de V1)
+// et renvoie {title, type, pages, summary, points_cles, keywords}, ou null si le PDF n'y est pas.
+function fetchLumiData(fname){
+  if(_dbMode !== "server") return Promise.resolve(null); // sans serveur : pas d'accès aux document.md
+  return fetch(`${DB_BASE}/lumi-data?file=${encodeURIComponent(fname)}`)
     .then(r => r.ok ? r.json() : null)
     .catch(() => null);
+}
+// Le résumé de la fiche LumivaPDF est limité à 255 caractères : on coupe à la dernière phrase complète
+function fitSummary(t, max = 255){
+  t = String(t || "").trim();
+  if(t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf(".\n"), cut.endsWith(".") ? cut.length - 1 : -1);
+  if(end > 80) return cut.slice(0, end + 1);
+  return cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:\s]+$/, "") + "…";
+}
+// Documents liés proposés : notions communes pondérées par leur rareté (max 3).
+// Une notion présente dans plus de la moitié des documents (« AKTO », « fiche métier ») ne compte pas.
+function suggestRelated(keywords, excludeId){
+  const mine = new Set((keywords || []).map(k => fold(k)));
+  if(!mine.size) return [];
+  const sets = DOCS.map(d => ({id:d.id, s:new Set([...(d.kwSet || []), ...(d.kw || [])].map(k => fold(k)))}));
+  const N = sets.length + 1, df = new Map();
+  for(const {s} of sets) for(const k of s) df.set(k, (df.get(k) || 0) + 1);
+  for(const k of mine) df.set(k, (df.get(k) || 0) + 1);
+  return sets.filter(x => x.id !== excludeId).map(x => {
+    let score = 0;
+    for(const k of x.s) if(mine.has(k) && df.get(k) <= N / 2) score += Math.log(N / df.get(k));
+    return {id:x.id, score};
+  }).filter(x => x.score >= 3).sort((a, b) => b.score - a.score).slice(0, 3).map(x => x.id);
+}
+// Réindexation : Lumi remplit résumé, points importants, notions et documents liés.
+// Le serveur prend l'analyse de Compagnon V1 si elle existe, sinon Claude lit le PDF rangé dans data/
+// (30 s à 2 min). Le nom et le type choisis restent. Renvoie {ok, source} ou {ok:false, error}.
+async function reindexDoc(d, force = true){
+  if(_dbMode !== "server") return {ok:false, error:"serveur non démarré"};
+  try{
+    const r = await fetch(`${DB_BASE}/documents/${d.id}/analyse`, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({force})});
+    const data = await r.json().catch(() => ({}));
+    if(!r.ok || !data.summary) return {ok:false, error: data.error || `erreur ${r.status}`};
+    lumiToDoc(data, d);
+    d.related = suggestRelated(d.kwSet, d.id);
+    if(d.lumi === "off") d.lumi = "draft";
+    await saveDoc(d);
+    return {ok:true, source:data.source};
+  } catch(e){ return {ok:false, error:"serveur injoignable"}; }
+}
+// ── Lumi au travail en arrière-plan : panneau en bas à droite + pastille dans le bandeau ──
+const LQ = {items:[], cur:-1, t0:0, timer:null, min:false};   // items : {d, state: "wait"|"run"|"ok"|"ko", secs}
+function renderLumiBar(){
+  const chip = $("lumichip");
+  let b = document.getElementById("lumibar");
+  const n = LQ.items.length, done = LQ.items.filter(x => x.state === "ok" || x.state === "ko").length;
+  if(!n){ if(b) b.remove(); if(chip) chip.hidden = true; return; }
+  const running = LQ.cur >= 0 && LQ.cur < n;
+  if(chip){ chip.hidden = !running; chip.innerHTML = `✦ Lumi indexe ${Math.min(done + 1, n)}/${n}`; }
+  if(!b){ b = document.createElement("div"); b.id = "lumibar"; document.body.appendChild(b); }
+  b.classList.toggle("min", LQ.min);
+  const el = running ? Math.round((Date.now() - LQ.t0) / 1000) : 0;
+  const pct = Math.round(((done + (running ? Math.min(el / 90, 0.9) : 0)) / n) * 100);
+  b.innerHTML = `<div class="lb-head" data-lbtoggle><span class="lb-spark">✦</span><b>${running ? "Lumi indexe vos documents" : "Indexation terminée"}</b><small>${done}/${n}</small><button type="button" data-lbtoggle aria-label="Réduire">${LQ.min ? "▴" : "▾"}</button>${running ? "" : '<button type="button" data-lbclose aria-label="Fermer">✕</button>'}</div>
+    <div class="lb-body"><p class="lb-note">${running ? "Lumi lit chaque PDF et rédige son résumé, ses points importants et ses notions. Vous pouvez continuer à travailler." : "Les champs IA sont à jour. Relisez-les et ajustez si besoin."}</p>
+    <div class="lb-prog"><i style="width:${pct}%"></i></div>
+    <ul>${LQ.items.map((x, i) => `<li class="${x.state === "run" ? "cur" : x.state}">${x.state === "run" ? '<span class="lb-spin"></span>' : x.state === "ok" ? "✓" : x.state === "ko" ? "⚠" : "⏳"}<span>${esc(x.d.name)}</span><em ${x.err ? `data-tip="${esc(x.err)}"` : ""}>${x.state === "run" ? `${el} s` : x.state === "ok" ? `prêt · ${x.secs} s` : x.state === "ko" ? "échec ⓘ" : "en attente"}</em></li>`).join("")}</ul>
+    ${!running && LQ.items.some(x => x.state === "ko") ? `<button type="button" class="sbtn" data-lbretry style="margin-top:10px;width:100%">↻ Relancer les documents en échec</button>` : ""}</div>`;
+}
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-lbclose]")){ LQ.items = []; renderLumiBar(); return; }
+  if(e.target.closest("[data-lbretry]")){ const ko = LQ.items.filter(x => x.state === "ko").map(x => x.d); LQ.items = LQ.items.filter(x => x.state !== "ko"); analyseDocs(ko, "Lumi réindexe", true); return; }
+  if(e.target.closest("[data-lbtoggle]") || e.target.closest("#lumichip")){ LQ.min = e.target.closest("#lumichip") ? false : !LQ.min; renderLumiBar(); }
+});
+// Analyse une liste de documents l'un après l'autre (le serveur n'en traite qu'une à la fois).
+// Un nouveau lot arrivant pendant une analyse rejoint la file.
+let analysing = false;
+async function analyseDocs(docs, label = "Lumi analyse", force = false){
+  docs = docs.filter(d => !LQ.items.some(x => x.d === d && (x.state === "wait" || x.state === "run")));
+  if(!docs.length) return;
+  if(!analysing) LQ.items = LQ.items.filter(x => x.state === "wait" || x.state === "run");
+  docs.forEach(d => { d.aiQueued = true; LQ.items.push({d, state:"wait", secs:0, force}); });
+  renderRows(); renderSide(); renderLumiBar();
+  if(analysing) return;                          // le lot en cours traitera aussi ceux-ci
+  analysing = true;
+  LQ.timer = setInterval(renderLumiBar, 1000);
+  let ok = 0; const errs = [];
+  for(let i = 0; i < LQ.items.length; i++){
+    const it = LQ.items[i]; if(it.state !== "wait") continue;
+    const d = it.d;
+    LQ.cur = i; LQ.t0 = Date.now(); it.state = "run";
+    d.aiQueued = false; d.aiBusy = true; renderRows(); renderSide(); renderLumiBar();
+    const res = await reindexDoc(d, it.force);
+    d.aiBusy = false; it.secs = Math.round((Date.now() - LQ.t0) / 1000);
+    if(res.ok){ ok++; it.state = "ok"; logHist(d, "Réindexation", res.source === "claude" ? "Champs IA rédigés par Lumi à partir du PDF" : "Champs IA repris de l'analyse du compagnon"); toast(`✦ « ${d.name} » est indexé`); }
+    else { it.state = "ko"; it.err = res.error; errs.push(`${d.name} : ${res.error}`); }
+    renderRows(); renderSide(); renderLumiBar();
+  }
+  clearInterval(LQ.timer); LQ.cur = -1; analysing = false;
+  renderLumiBar();
+  if(errs.length) popup({icon:"⚠", title:"Analyse impossible", sub:`${errs.length} document${errs.length>1?"s":""}`, size:"small",
+    body:`<ul style="margin:0;padding-left:18px;line-height:1.6">${errs.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`, foot:cancel("Fermer")});
+}
+// Applique les données Lumi d'un PDF à une fiche de document (création multiple)
+function lumiToDoc(data, doc){
+  if(!data) return doc;
+  const pts = (data.points_cles || []).map(p => "• " + String(p).replace(/^•\s*/, "")).join("\n");
+  Object.assign(doc, {subj: fitSummary(data.summary), summary: data.summary, points: pts,
+    kw: data.keywords || [], kwSet: (data.keywords || []).slice()});
+  if(data.pages) doc.pages = data.pages;
+  if(!doc.type && TYPES.includes(data.type)) doc.type = data.type;
+  return doc;
 }
 
 function setFormFile(name){
   readForm();
+  stopFormAi();                     // nouveau PDF : l'analyse du précédent est arrêtée
   const nm = name || SAMPLE.file;
   Object.assign(form, {file:nm, pages: name ? (form.pages || 1 + (nm.length % 9)) : SAMPLE.pages, aiState: undefined});
   if(mode === "edit") form.newPdf = true;
@@ -1986,33 +2328,57 @@ function setFormFile(name){
     return;
   }
 
-  // Vrai fichier : on dérive le slug depuis le nom de fichier et on interroge l'API
-  const slug = nm.replace(/\.pdf$/i,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  // Vrai fichier : Lumi lit le document.md correspondant dans Compagnon V1
   form.sugg = null;
-  fetchLumiData(slug).then(data => {
-    if(!form) return; // formulaire fermé entre-temps
-    if(data && data.summary){
-      // L'API a renvoyé des données réelles du document.md
-      runAiFill(data);
+  fetchLumiData(nm).then(data => {
+    if(!form || form.file !== nm) return; // formulaire fermé ou fichier changé entre-temps
+    if(data && data.summary) return applyLumiForm(data);
+    const file = PDF_FILES.get(nm);
+    if(file && _dbMode === "server" && /\.pdf$/i.test(nm)){
+      // PDF inconnu de Compagnon V1 : Claude le lit maintenant (1 à 2 min) et propose le type
+      form.aiLong = true; form.aiState = "running"; renderForm();
+      const ac = new AbortController(); form._ac = ac;
+      fetch(`${DB_BASE}/analyse`, {method:"POST", headers:{"Content-Type":"application/pdf"}, body:file, signal:ac.signal})
+        .then(r => r.json().then(j => ({ok:r.ok, j})))
+        .then(({ok, j}) => {
+          if(!form || form.file !== nm) return;
+          form.aiLong = false; form._ac = null;
+          if(ok && j.summary) applyLumiForm(j);
+          else { form.aiState = undefined; renderForm(); toast(`Lumi n'a pas pu lire ce PDF : ${j.error || "erreur"}`); }
+        })
+        .catch(e => { if(e.name === "AbortError") return; if(form && form.file === nm){ form.aiLong = false; form.aiState = undefined; renderForm(); toast("Lumi n'a pas pu lire ce PDF : serveur injoignable"); } });
     } else {
-      // Maquette autonome ou document brut/absent : simulation SAMPLE
-      form.sugg = {summary: SAMPLE.summary, kw: SAMPLE.kw, related: SAMPLE.related || []};
-      runAiFill();
+      form.aiState = undefined; renderForm();
+      toast("Lumi n'a pas encore analysé ce PDF : remplissez les champs à la main");
     }
   });
+}
+// Remplit le formulaire de création avec l'analyse de Lumi ; le type n'est imposé que s'il n'est pas déjà choisi
+function applyLumiForm(data){
+  if(data.pages) form.pages = data.pages;
+  if(TYPES.includes(data.type)){
+    if(!form.type){ form.type = data.type; form.typeAi = true; }
+    else if(form.type !== data.type) form.typeSugg = data.type;
+  }
+  runAiFill({summary: fitSummary(data.summary), points_cles: data.points_cles, keywords: data.keywords,
+             related: suggestRelated(data.keywords, form.id)});
 }
 document.addEventListener("click", e => {
   if(mode === "view" || !form) return;
   if(e.target.closest("[data-fbrowse]")){ e.stopImmediatePropagation(); $("ffile").click(); return; }
   if(e.target.closest("[data-rmdup]")){ e.stopImmediatePropagation(); const idx=+e.target.closest("[data-rmdup]").dataset.rmdup; readForm(); form.files=form.files.filter((_,i)=>i!==idx); if(form.files.length===0){ Object.assign(form,{file:"",files:undefined,pages:null}); } else { form.file=form.files[0]; form.pages=form.files.reduce((s,f)=>s+1+(f.length%9),0); } renderForm(); return; }
-  if(e.target.closest("#fclear")){ e.stopImmediatePropagation(); readForm(); Object.assign(form, {file:"", files:undefined, pages:null}); renderForm(); return; }
+  if(e.target.closest("#fclear")){ e.stopImmediatePropagation(); readForm(); if(stopFormAi()) toast("Analyse de Lumi arrêtée"); Object.assign(form, {file:"", files:undefined, pages:null}); renderForm(); return; }
 }, true);
 document.addEventListener("change", e => {
   if(e.target.id !== "ffile" || !form) return;
   e.stopImmediatePropagation();
-  const files = Array.from(e.target.files);
-  if(!files.length) return;
+  takeFiles(Array.from(e.target.files));
+}, true);
+function takeFiles(files){
+  if(!files.length || !form) return;
+  files.forEach(f => PDF_FILES.set(f.name, f));
   if(files.length === 1){ setFormFile(files[0].name); return; }
+  stopFormAi();
   // Multi-fichiers : stocker la liste
   readForm();
   form.files = files.map(f => f.name);
@@ -2021,14 +2387,15 @@ document.addEventListener("change", e => {
   form.aiState = undefined;
   if(mode === "edit") form.newPdf = true;
   renderForm();
-}, true);
+}
 ["dragenter","dragover"].forEach(t => document.addEventListener(t, e => { const z = e.target.closest && e.target.closest("#fdrop"); if(!z) return; e.preventDefault(); z.classList.add("over"); }));
 document.addEventListener("dragleave", e => { const z = e.target.closest && e.target.closest("#fdrop"); if(z && !z.contains(e.relatedTarget)) z.classList.remove("over"); });
 document.addEventListener("drop", e => {
   const z = e.target.closest && e.target.closest("#fdrop"); if(!z) return; e.preventDefault();
-  const f = e.dataTransfer.files[0];
-  if(f && !/\.(pdf|zip)$/i.test(f.name)){ z.classList.remove("over"); toast("Seuls les fichiers PDF ou ZIP sont acceptés"); return; }
-  setFormFile(f ? f.name : "");
+  const files = Array.from(e.dataTransfer.files);
+  z.classList.remove("over");
+  if(files.some(f => !/\.(pdf|zip)$/i.test(f.name))){ toast("Seuls les fichiers PDF ou ZIP sont acceptés"); return; }
+  if(files.length) takeFiles(files); else setFormFile("");
 });
 let ssPick = "";
 document.addEventListener("click", e => {
@@ -2054,6 +2421,7 @@ function readForm(){
   if($("fsubj")) f.subject = v("fsubj");
   if($("fpoints")) f.points = v("fpoints");
   if($("ftype")) f.type = v("ftype");
+  if(f.sub && !subsOf(f.type || "").includes(f.sub)) f.sub = "";
   if($("fhl")) f.hideLinks = $("fhl").checked;
   if($("fht")) f.hideTips = $("fht").checked;
   if($("flumi")) f.lumi = $("flumi").checked;
@@ -2061,13 +2429,22 @@ function readForm(){
   if($("fcredit")) f.creditOk = $("fcredit").checked;
   const r = document.querySelector('input[name=sur]:checked'); if(r) f.sur = r.value;
 }
-function closeForm(){ mode = "view"; form = null; drawer = false; all(); }
+// Arrête l'analyse de Lumi lancée au dépôt du PDF (Annuler, fermeture, Réinitialiser, PDF retiré ou remplacé)
+function stopFormAi(){
+  if(!form) return;
+  const wasRunning = form.aiState === "running";
+  if(form._ac){ form._ac.abort(); form._ac = null; }
+  form.aiLong = false;
+  if(wasRunning){ form.aiState = undefined; return true; }
+}
+function closeForm(){ if(stopFormAi()) toast("Analyse de Lumi arrêtée"); mode = "view"; form = null; drawer = false; all(); }
 function saveForm(){
   readForm();
   const f = form;
   if(mode === "edit"){
     const d = DOCS.find(x => x.id === f.id);
-    Object.assign(d, {name:f.title, type:f.type, subj:f.subject, points:f.points, kwSet:f.kw, related:f.related||[]});
+    Object.assign(d, {name:f.title, type:f.type, sub:f.sub||"", subj:f.subject, points:f.points, kwSet:f.kw, related:f.related||[]});
+    if(f.newPdf && f.file){ d.file = f.file; uploadPdf(d.id, f.file).then(up => { if(up) analyseDocs([d], "Lumi analyse le nouveau PDF"); }); }
     if(!f.lumi) d.lumi = "off"; else if(d.lumi === "off" || f.newPdf) d.lumi = "draft";
     saveDocs();
     mode = "view"; tab = "fiche"; all();
@@ -2076,14 +2453,15 @@ function saveForm(){
   }
   const now = new Date(); const dd = String(now.getDate()).padStart(2,"0"); const mm = String(now.getMonth()+1).padStart(2,"0"); const yy = now.getFullYear(); const hh = String(now.getHours()).padStart(2,"0"); const mi = String(now.getMinutes()).padStart(2,"0");
   const dateStr = dd+"/"+mm+"/"+yy; const timeStr = hh+":"+mi;
-  const newDoc = {created:dateStr, name:f.title, file:f.file, type:f.type, d:dateStr, h:timeStr, active:true, lumi:f.lumi?"draft":"off", pages:f.pages||1, links:0, anom:0,
-    summary:SAMPLE.summary, kw:SAMPLE.kw, kwSet:f.kw||[], subj:f.subject, points:f.points||"", related:f.related||[], q:[], stats:{dl:0,readers:0,questions:0,profile:0}, top:[], notions:[], warnings:[]};
+  const newDoc = {created:dateStr, name:f.title, file:f.file, type:f.type, sub:f.sub||"", d:dateStr, h:timeStr, active:true, lumi:f.lumi?"draft":"off", pages:f.pages||1, links:0, anom:0,
+    summary:f.subject||SAMPLE.summary, kw:f.kw&&f.kw.length?f.kw.slice():SAMPLE.kw, kwSet:f.kw||[], subj:f.subject, points:f.points||"", related:f.related||[], q:[], stats:{dl:0,readers:0,questions:0,profile:0}, top:[], notions:[], warnings:[]};
   // En mode serveur : POST pour créer (l'id est attribué par le serveur et l'index.json mis à jour)
   // En mode local : id calculé localement
   if(_dbMode === "server"){
     dbCreateDoc(newDoc).then(serverId => {
       if(serverId) newDoc.id = serverId;
       else newDoc.id = DOCS.length ? Math.max(...DOCS.map(d=>d.id).filter(x=>!isNaN(x)))+1 : 1;
+      if(serverId) uploadPdf(serverId, newDoc.file).then(up => { if(up && !newDoc.subj) analyseDocs([newDoc]); });
       DOCS.unshift(newDoc);
       mode = "view"; form = null; drawer = false; filter = "all"; typ = "*"; all();
       toast(f.lumi ? "Enrichissement lancé · Lumi prépare le compagnon" : "Document ajouté");
@@ -2121,6 +2499,7 @@ document.addEventListener("click", e => {
   if(t.closest("#takesubj")){ readForm(); form.subject = form.sugg.summary.slice(0,255); renderForm(); return; }
   if(t.closest("#fclearai")){ readForm(); form.subject = ""; form.aiState = undefined; renderForm(); return; }
   if(t.closest("#fclearkw")){ readForm(); form.kw = []; form.aiState = undefined; renderForm(); return; }
+  if(t.closest("[data-typesugg]")){ readForm(); form.type = form.typeSugg; form.typeAi = true; form.typeSugg = null; renderForm(); return; }
   if(t.closest("#fclearrel")){ readForm(); form.related = []; form.aiState = undefined; renderForm(); return; }
   if(t.closest("#allkw")){ readForm(); form.sugg.kw.forEach(k => form.kw.includes(k) || form.kw.push(k)); renderForm(); return; }
   const as = t.closest("[data-addsug]"); if(as){ readForm(); form.kw.push(as.dataset.addsug); renderForm(); return; }
@@ -2129,8 +2508,8 @@ document.addEventListener("click", e => {
   if(t.closest("#fsave")){ if(!t.closest("#fsave").disabled){ if(mode === "create") runEnrich(); else saveForm(); } return; }
   if(t.closest("#ffinal")){ if(!t.closest("#ffinal").disabled) saveForm(); return; }
   if(t.closest("#fstagecancel")){ form.stage = 1; form.creditOk = false; renderForm(); toast("Enrichissement annulé : vous pouvez modifier le document"); return; }
-  if(t.closest("#freset")){ openForm(mode, mode==="edit" ? DOCS.find(x => x.id === form.id) : null); return; }
-  if(t.closest("#fcancel")){ if(mode==="edit"){ mode="view"; form=null; renderSide(); } else closeForm(); return; }
+  if(t.closest("#freset")){ stopFormAi(); openForm(mode, mode==="edit" ? DOCS.find(x => x.id === form.id) : null); return; }
+  if(t.closest("#fcancel")){ if(mode==="edit"){ stopFormAi(); mode="view"; form=null; renderSide(); } else closeForm(); return; }
 }, true);
 document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "fkw"){ e.preventDefault(); $("addkw").click(); } });
 // ── Pop-ups des boutons de la fiche ──
@@ -2245,19 +2624,14 @@ links: []
       body:`<div class="copyrow"><input readonly value="${url}"><button class="btn primary" type="button" data-popok="copy" style="height:38px">Copier</button></div>`});
   }
   if(kind === "reindex"){
-    popup({icon:"↻", title:"Réindexer le compagnon", sub, size:"small",
-      body:`<div id="rxs" style="font-weight:600">Lecture du PDF…</div><div class="prog"><i id="rxp"></i></div><p style="color:var(--muted);font-size:13px;margin:0">Lumi relit le document, vérifie les citations et met à jour la recherche. Le compagnon reste disponible pendant ce temps.</p>`,
-      foot:`${cancel("Fermer")}`});
-    const steps = [["Lecture du PDF…",25],["Vérification des citations…",55],["Mise à jour de la recherche…",85],["✓ Compagnon à jour",100]];
-    logHist(d, "Réindexation", "Compagnon réindexé : citations vérifiées, recherche mise à jour");
-    steps.forEach(([t,v],i) => setTimeout(() => { if($("rxs")){ $("rxs").textContent=t; $("rxp").style.width=v+"%"; } }, 150 + i*700));
-    // Réindexation terminée : la pop-up se ferme seule, la fiche reste ouverte
-    setTimeout(() => { if($("rxs")){ closePop(); toast("Compagnon réindexé : la fiche est à jour"); } }, 150 + steps.length*700 + 500);
+    // Plus de pop-up bloquante : l'analyse part en arrière-plan, le panneau Lumi suit l'avancement
+    analyseDocs([d], "Lumi réindexe", true);
+    toast("↻ Lumi réindexe ce document en arrière-plan : suivez l'avancement en bas à droite");
     return;
   }
   if(kind === "replacepdf") return popup({icon:"📄", title:"Remplacer le fichier PDF", sub, size:"small",
     body:`<div class="drop" style="border:2px dashed var(--blue-line);border-radius:12px;padding:26px;text-align:center;color:var(--muted);background:#f8fbff">Glissez le nouveau PDF ici ou <u>parcourez</u></div>
-      <p style="font-size:13px;color:var(--muted);margin:12px 0 0">Fichier actuel : ${esc(d.file)}. Le nouveau PDF garde le nom, le type, le sujet, les mots clés et la landing page du document. L'enrichissement est relancé avec le fichier de surcharge choisi${d.lumi!=="off"?", puis Lumi réindexe le compagnon":""}.</p>`,
+      <p style="font-size:13px;color:var(--muted);margin:12px 0 0">Fichier actuel : ${esc(d.file)}. Le nouveau PDF garde le nom, le thème, le sujet, les mots clés et la landing page du document. L'enrichissement est relancé avec le fichier de surcharge choisi${d.lumi!=="off"?", puis Lumi réindexe le compagnon":""}.</p>`,
     foot:`${cancel()}${okBtn("Remplacer et relancer l'enrichissement","replacepdf")}`});
   if(kind === "surstore"){
     const cur = mode === "view" ? (d.surCur === undefined ? "Mots.xlsx" : d.surCur) : "";
@@ -2288,7 +2662,7 @@ function histOf(d){
       {...fmt(day(9), 9.5), action:"Création", desc:`Document créé le ${createdOf(d)} de ${d.pages} pages, pour ${d.pages} jeton(s) débité(s)`, who:ME},
       {...fmt(day(9), 9.6), action:"Enrichissement", desc:"PDF enrichi généré avec le fichier de surcharge Mots.xlsx (5 mots, 4 trouvés)", who:"LumivaPDF"},
       {...fmt(day(8), 14.2), action:"Landing page", desc:"Landing page publiée : champs Adresse mail, Prénom et nom", who:ME},
-      {...fmt(day(6), 11), action:"Type", desc:`Type changé : « Défaut » → « ${d.type || "Indéfini"} »`, who:ME},
+      {...fmt(day(6), 11), action:"Thème", desc:`Thème changé : « Défaut » → « ${d.type || "Indéfini"} »`, who:ME},
       ...(d.lumi !== "off" ? [
         {...fmt(day(6), 11.2), action:"Compagnon", desc:"Compagnon Lumi activé sur le document", who:ME},
         {...fmt(day(6), 11.3), action:"Compagnon", desc:"Résumé, notions importantes et questions types rédigés par Lumi (brouillon)", who:"Lumi"},
@@ -2492,9 +2866,9 @@ function popOk(act){
   const _navMsg = {studio:"↗ LumivaStudio ouvert dans un nouvel onglet", open:"↗ PDF ouvert dans un nouvel onglet"}[act];
   if(_navMsg){ closePop(); toastNav(_navMsg); return; }
   const msg = {lp:"Landing page enregistrée", pdf:"PDF enrichi enregistré · réindexation du compagnon lancée", xls:"Rapport téléchargé", copy:"Lien copié"}[act];
-  if(act === "delete"){ DOCS.splice(DOCS.indexOf(d), 1); saveDocs(); sel = DOCS[0]?.id; drawer = false; all(); toast("Document supprimé"); return; }
-  if(act === "bulktype"){ const tv = bulkTypeSel; const n = checked.size; if(tv === undefined) return; [...checked].forEach(id=>{ const d=DOCS.find(x=>x.id===id); if(d) d.type=tv; }); saveDocs(); closePop(); all(); toast(`🏷 Type ${tv ? `« ${tv} »` : "« Indéfini »"} appliqué à ${n} document${n>1?"s":""}`); return; }
-  if(act === "bulkdelete"){ const ids=[...checked]; ids.forEach(id=>{ const i=DOCS.findIndex(x=>x.id===id); if(i>=0) DOCS.splice(i,1); }); checked.clear(); saveDocs(); sel=DOCS[0]?.id; drawer=false; all(); toast(`${ids.length} document${ids.length>1?"s":""} supprimé${ids.length>1?"s":""}`); return; }
+  if(act === "delete"){ DOCS.splice(DOCS.indexOf(d), 1); dbDeleteDoc(d.id); sel = DOCS[0]?.id; drawer = false; all(); toast("Document supprimé"); return; }
+  if(act === "bulktype"){ const tv = bulkTypeSel; const n = checked.size; if(tv === undefined) return; [...checked].forEach(id=>{ const d=DOCS.find(x=>x.id===id); if(d){ d.type=tv; fixSub(d); } }); saveDocs(); closePop(); all(); toast(`🏷 Thème ${tv ? `« ${tv} »` : "« Indéfini »"} appliqué à ${n} document${n>1?"s":""}`); return; }
+  if(act === "bulkdelete"){ const ids=[...checked]; ids.forEach(id=>{ const i=DOCS.findIndex(x=>x.id===id); if(i>=0) DOCS.splice(i,1); dbDeleteDoc(id); }); checked.clear(); sel=DOCS[0]?.id; drawer=false; all(); toast(`${ids.length} document${ids.length>1?"s":""} supprimé${ids.length>1?"s":""}`); return; }
   if(act === "active"){ d.active = !d.active; saveDocs(); all(); toast(d.active ? "Document actif" : "Document inactif : retiré aussi de la bibliothèque du compagnon"); return; }
   if(act === "replacepdf"){ d.file = d.file.replace(/\.pdf$/i, "") + "-v2.pdf"; const rn=new Date(); d.d=String(rn.getDate()).padStart(2,"0")+"/"+String(rn.getMonth()+1).padStart(2,"0")+"/"+rn.getFullYear(); d.h=String(rn.getHours()).padStart(2,"0")+":"+String(rn.getMinutes()).padStart(2,"0"); if(d.lumi !== "off") d.lumi = "draft"; saveDocs(); all(); toast("PDF remplacé · enrichissement et compagnon relancés"); return; }
   if(act === "surstore"){ const v = ssPick; if(mode === "view"){ d.surPick = v; renderSide(); } else { readForm(); form.surPick = v; renderForm(); } toast(`${v} choisi`); return; }
@@ -2606,35 +2980,63 @@ document.addEventListener("click", e => {
 // Date de création : celle du premier événement de l'historique (création du document)
 function createdOf(d){ if(!d.created){ const [dd, mm, yy] = d.d.split("/").map(Number); d.created = new Date(yy, mm-1, dd-9).toLocaleDateString("fr-FR"); } return d.created; }
 // Liste des types avec moteur de recherche (remplace la liste déroulante simple)
-function typeCombo(key, val, empty = "Indéfini"){
-  return `<button type="button" class="combo ${val?"":"none"}" data-combo="${key}" aria-haspopup="listbox"><span>${val ? esc(val) : empty}</span><i>▾</i></button>`;
+function typeCombo(key, val, empty = "Indéfini", subv = ""){
+  return `<button type="button" class="combo ${val?"":"none"}" data-combo="${key}" aria-haspopup="listbox"><span>${val ? esc(val) + (subv ? ` <small class="combosub">› ${esc(subv)}</small>` : "") : empty}</span><i>▾</i></button>`;
+}
+// Listes de thèmes avec leurs sous-thèmes en retrait : une entrée = « thème␟sous-thème » (sous-thème
+// vide = le thème seul). Recherche sur le thème et le sous-thème.
+const SEP = "\u001f";
+const tsKey = (t, s) => (t || "") + SEP + (s || "");
+const tsSplit = k => { const [t, s] = String(k).split(SEP); return [t || "", s || ""]; };
+function themeEntries(q){
+  const n = fold(q.trim()), out = [];
+  for(const t of ["", ...TYPES]){
+    const tOk = !n || fold(t || "indéfini à classer").includes(n);
+    const subs = t ? subsOf(t).filter(s => tOk || fold(s).includes(n)) : [];
+    if(tOk || subs.length){ out.push(tsKey(t, "")); subs.forEach(s => out.push(tsKey(t, s))); }
+  }
+  return out;
 }
 const cpop = Object.assign(document.createElement("div"), {id:"cpop", role:"listbox"}); document.body.appendChild(cpop);
 let comboKey = null, comboIdx = 0;
-function comboItems(q){ const n = fold(q.trim()); return ["", ...TYPES].filter(t => !n || fold(t || "à classer").includes(n)); }
+function comboItems(q){ return themeEntries(q); }
 function renderCombo(){
   const q = $("cq").value, items = comboItems(q), cur = comboVal();
   comboIdx = Math.max(0, Math.min(comboIdx, items.length - 1));
-  $("clist").innerHTML = items.map((t,i) => `<li data-cval="${esc(t)}" class="${i===comboIdx?"act":""} ${t===cur?"sel":""}"><i class="dot" style="background:${tcol(t)}"></i><span>${t ? hl(t, q) : "<em>Indéfini</em>"}</span>${t===cur?"<b>✓</b>":""}</li>`).join("") || `<li class="none">Aucun type ne correspond</li>`;
+  $("clist").innerHTML = items.map((k,i) => { const [t, s] = tsSplit(k);
+    return `<li data-cval="${esc(k)}" class="${s?"subopt":""} ${i===comboIdx?"act":""} ${k===cur?"sel":""}">${s ? `<span class="subarrow">›</span><span>${hl(s, q)}</span>` : `<i class="dot" style="background:${tcol(t)}"></i><span>${t ? hl(t, q) : "<em>Indéfini</em>"}</span>`}${k===cur?"<b>✓</b>":""}</li>`; }).join("") || `<li class="none">Aucun thème ne correspond</li>`;
   const a = $("clist").querySelector(".act"); if(a) a.scrollIntoView({block:"nearest"});
 }
 function hl(t, q){ const n = fold(q.trim()); if(!n) return esc(t); const i = fold(t).indexOf(n); return i < 0 ? esc(t) : esc(t.slice(0,i)) + "<mark>" + esc(t.slice(i, i+n.length)) + "</mark>" + esc(t.slice(i+n.length)); }
-function comboVal(){ return comboKey === "form" ? form.type : (DOCS.find(x => "doc:"+x.id === comboKey) || {}).type || ""; }
+function comboVal(){ if(comboKey === "form") return tsKey(form.type, form.sub); const d = DOCS.find(x => "doc:"+x.id === comboKey) || {}; return tsKey(d.type, d.sub); }
 function openCombo(btn){
   comboKey = btn.dataset.combo; comboIdx = 0;
-  cpop.innerHTML = `<div class="csearch">🔍<input id="cq" placeholder="Rechercher un type…" autocomplete="off"></div><ul id="clist"></ul>`;
+  cpop.innerHTML = `<div class="csearch">🔍<input id="cq" placeholder="Rechercher un thème ou un sous-thème…" autocomplete="off"></div><ul id="clist"></ul>`;
   const r = btn.getBoundingClientRect();
-  cpop.style.left = r.left + "px"; cpop.style.width = Math.max(r.width, 280) + "px";
+  const cw = Math.min(Math.max(r.width, 280), document.documentElement.clientWidth - 16);
+  cpop.style.left = r.left + "px"; cpop.style.width = cw + "px"; cpop.style.boxSizing = "border-box";
   const below = innerHeight - r.bottom > 320; cpop.style.top = below ? (r.bottom + 4) + "px" : ""; cpop.style.bottom = below ? "" : (innerHeight - r.top + 4) + "px";
-  cpop.classList.add("on"); renderCombo(); $("cq").focus();
+  cpop.classList.add("on"); renderCombo();
+  // Largeur réelle une fois affichée (bordures, contenu) : recalée dans la zone visible, barre de
+  // défilement exclue, alignée sur le bord droit du bouton si elle dépasse
+  const vw = document.documentElement.clientWidth, pw = cpop.getBoundingClientRect().width;
+  if(r.left + pw > vw - 8) cpop.style.left = Math.max(8, Math.min(r.right - pw, vw - pw - 8)) + "px";
+  $("cq").focus({preventScroll: true});
 }
 function closeCombo(){ cpop.classList.remove("on"); comboKey = null; }
 function pickCombo(v){
-  const key = comboKey; closeCombo();
-  if(key === "form"){ readForm(); form.type = v; renderForm(); return; }
-  const d = DOCS.find(x => "doc:"+x.id === key); if(!d || d.type === v) return;
-  logHist(d, "Type", `Type changé : « ${d.type || "Indéfini"} » → « ${v || "Indéfini"} »`);
-  d.type = v; saveDocs(); all(); toast(d.type ? `« ${d.name} » classé dans ${d.type}` : `« ${d.name} » remis dans Indéfini`);
+  const key = comboKey, [t, s] = tsSplit(v); closeCombo();
+  if(key === "form"){ readForm(); form.type = t; form.sub = s; form.typeAi = false; renderForm(); return; }
+  const d = DOCS.find(x => "doc:"+x.id === key); if(!d) return;
+  setTheme(d, t, s);
+}
+// Thème et sous-thème d'un document (listes du tableau et de la fiche), historique et message
+const tsLabel = (t, s) => t ? (s ? `${t} › ${s}` : t) : "Indéfini";
+function setTheme(d, t, s){
+  if((d.type || "") === t && (d.sub || "") === s) return;
+  logHist(d, "Thème", `Thème changé : « ${tsLabel(d.type, d.sub)} » → « ${tsLabel(t, s)} »`);
+  d.type = t; d.sub = t ? s : ""; saveDoc(d); all();
+  toast(t ? `« ${d.name} » classé dans ${tsLabel(t, d.sub)}` : `« ${d.name} » remis dans Indéfini`);
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-combo]");
@@ -2688,7 +3090,7 @@ document.addEventListener("click", e => {
   const d = DOCS.find(x => x.id === +b.dataset.openpdf);
   toastNav("↗ PDF enrichi ouvert dans un nouvel onglet");
 }, true);
-// Menu « ⋯ » de chaque ligne : landing page, LumivaStudio, radar d'engagement
+// Menu « ⋯ » de chaque ligne : landing page, LumivaStudio, radar d'engagement, suppression
 const mmenu = Object.assign(document.createElement("div"), {id:"mmenu", role:"menu"}); document.body.appendChild(mmenu);
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-more]");
@@ -2697,7 +3099,7 @@ document.addEventListener("click", e => {
     mmenu.dataset.id = b.dataset.more;
     const md = DOCS.find(x=>x.id===+b.dataset.more)||{};
     mmenu.style.width = ""; // reset pour recalcul
-    mmenu.innerHTML = `<div class="mm-head">📄 ${esc(md.name||"Document")}</div><button data-mi="lp">🌐 Modifier la landing page</button><button data-mi="studio">🔗 Ouvrir LumivaStudio</button><button data-mi="radar">📊 Ouvrir le radar d'engagement</button>`;
+    mmenu.innerHTML = `<div class="mm-head">📄 ${esc(md.name||"Document")}</div><button data-mi="lp">🌐 Modifier la landing page</button><button data-mi="studio">🔗 Ouvrir LumivaStudio</button><button data-mi="radar">📊 Ouvrir le radar d'engagement</button><div class="mm-sep"></div><button data-mi="delete" class="mm-del">🗑 Supprimer le document</button>`;
     const r = b.getBoundingClientRect(); mmenu.classList.add("on");
     const h = mmenu.offsetHeight; mmenu.style.left = (r.right - mmenu.offsetWidth) + "px";
     mmenu.style.top = (r.bottom + 4 + h > innerHeight ? r.top - h - 4 : r.bottom + 4) + "px"; return; }
@@ -2706,6 +3108,7 @@ document.addEventListener("click", e => {
     const d = DOCS.find(x => x.id === sel), k = it.dataset.mi;
     if(k === "lp") openPop("lp");
     else if(k === "studio"){ logHist(d, "LumivaStudio", "Document ouvert dans LumivaStudio"); openStudio(d); }
+    else if(k === "delete") openPop("delete");
     else openRadar(d);
     return; }
   if(mmenu.classList.contains("on") && !e.target.closest("#mmenu")) mmenu.classList.remove("on");
@@ -2787,8 +3190,8 @@ document.addEventListener("click", e => {
   if(mode !== "view" && e.target.closest("#side")) return;
   if(e.target.closest("#sideclose") || e.target.id === "scrim"){ drawer=false; renderRows(); renderSide(); return; }
   const ty = e.target.closest("[data-typ]");
-  if(ty){ typ=ty.dataset.typ; pageNo=1; all(); return; }
-  if(false && e.target.closest("#manage")){ toast("Outils › Paramétrer le Compagnon › Types de document"); return; }
+  if(ty){ typ=ty.dataset.typ; sub = ty.dataset.sub !== undefined ? ty.dataset.sub : "*"; pageNo=1; all(); return; }
+  if(false && e.target.closest("#manage")){ toast("Outils › Paramétrer le Compagnon › Thèmes document"); return; }
   const c = e.target.closest("[data-c]");
   if(c){ const id=+c.dataset.c; c.checked?checked.add(id):checked.delete(id); renderRows(); return; }
   const tr = e.target.closest("tr[data-id]");
@@ -2827,24 +3230,22 @@ function openTypeDrop(btn){
   const drop = document.createElement("div");
   drop.className = "typedrop";
   drop.dataset.dropfor = docId;
-  const opts = ["", ...TYPES];
   function buildList(q){
-    const f = fold(q.trim());
-    return opts.filter(t => !f || fold(t||"indéfini").includes(f)).map(t => {
-      const sel = t === (d.type||"");
-      return `<div class="typedrop-opt${t===""?" indef":""}${sel?" selected":""}" data-tv="${esc(t)}" tabindex="-1">
-        ${t ? `<span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${tcol(t)};flex:none;margin-right:2px"></span>` : ""}
-        ${t ? esc(t) : "Indéfini"}
+    const cur = tsKey(d.type, d.sub);
+    return themeEntries(q).map(k => { const [t, sb] = tsSplit(k), sel = k === cur;
+      return `<div class="typedrop-opt${t===""?" indef":""}${sb?" subopt":""}${sel?" selected":""}" data-tv="${esc(k)}" tabindex="-1">
+        ${sb ? `<span class="subarrow">›</span>${esc(sb)}` : `${t ? `<span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${tcol(t)};flex:none;margin-right:2px"></span>` : ""}${t ? esc(t) : "Indéfini"}`}
       </div>`;
-    }).join("") || `<div class="typedrop-empty">Aucun type trouvé</div>`;
+    }).join("") || `<div class="typedrop-empty">Aucun thème trouvé</div>`;
   }
-  drop.innerHTML = `<div class="typedrop-search"><input type="text" placeholder="Rechercher un type…" autocomplete="off" id="_tdq"></div><div class="typedrop-list" id="_tdlist">${buildList("")}</div>`;
+  drop.innerHTML = `<div class="typedrop-search"><input type="text" placeholder="Rechercher un thème ou un sous-thème…" autocomplete="off" id="_tdq"></div><div class="typedrop-list" id="_tdlist">${buildList("")}</div>`;
   document.body.appendChild(drop);
   _activeDrop = drop;
   /* Position */
   const dw = 260, dh = Math.min(320, window.innerHeight - rect.bottom - 8);
   let left = rect.left, top = rect.bottom + 2;
-  if(left + dw > window.innerWidth - 8) left = window.innerWidth - dw - 8;
+  const vw = document.documentElement.clientWidth;          // barre de défilement exclue
+  if(left + dw > vw - 8) left = Math.max(8, Math.min(rect.right - dw, vw - dw - 8));
   drop.style.cssText += `;left:${left}px;top:${top}px;width:${dw}px`;
   const inp = drop.querySelector("#_tdq");
   inp.focus();
@@ -2852,15 +3253,9 @@ function openTypeDrop(btn){
   drop.addEventListener("click", e => {
     const opt = e.target.closest(".typedrop-opt");
     if(!opt) return;
-    const newVal = opt.dataset.tv;
-    logHist(d, "Type", `Type changé : « ${d.type || "Indéfini"} » → « ${newVal || "Indéfini"} »`);
-    d.type = newVal;
-    btn.textContent = newVal || "Indéfini";
-    btn.dataset.typeval = newVal;
-    btn.className = `typesel${newVal ? "" : " none"}`;
-    saveDocs(); all();
-    toast(d.type ? `« ${d.name} » classé dans ${d.type}` : `« ${d.name} » remis dans Indéfini`);
+    const [t, sb] = tsSplit(opt.dataset.tv);
     closeTypeDrop();
+    setTheme(d, t, sb);
     e.stopPropagation();
   });
 }
@@ -2947,8 +3342,8 @@ document.addEventListener("click", e => {
     [...checked].forEach(id=>{ const d=DOCS.find(x=>x.id===id); if(d) d.active=false; });
     saveDocs(); all(); toast(`${n} document${n>1?"s":""} rendu${n>1?"s":""} inactif${n>1?"s":""}`);
   } else if(act === "reindex"){
-    [...checked].forEach(id=>{ const d=DOCS.find(x=>x.id===id); if(d && d.lumi!=="off") d.lumi="draft"; });
-    saveDocs(); all(); toast(`↻ Réindexation lancée sur ${n} document${n>1?"s":""}`);
+    const docs = [...checked].map(id => DOCS.find(x => x.id === id)).filter(Boolean);
+    analyseDocs(docs, "Lumi réindexe", true);
   }
 });
 /* Changer le type en masse */
@@ -2976,18 +3371,18 @@ document.addEventListener("click", e => {
   if(!e.target.closest("[data-bulktype]")) return;
   bulkTypeSel = undefined;
   const n = checked.size;
-  const opts = [`<li><button class="typopt" data-tv="" style="color:var(--amber);font-style:italic">— Indéfini (sans type)</button></li>`,
+  const opts = [`<li><button class="typopt" data-tv="" style="color:var(--amber);font-style:italic">— Indéfini (sans thème)</button></li>`,
     ...TYPES.map(t => `<li><button class="typopt" data-tv="${esc(t)}"><span class="dot" style="background:${tcol(t)};border-radius:3px;width:9px;height:9px;display:inline-block;flex:none;margin-right:8px"></span>${esc(t)}</button></li>`)
   ].join("");
-  popup({icon:"🏷", title:`Changer le type — ${n} document${n>1?"s":""}`, size:"small",
+  popup({icon:"🏷", title:`Changer le thème — ${n} document${n>1?"s":""}`, size:"small",
     body:`<div style="margin-bottom:8px;position:relative">
         <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none">🔍</span>
-        <input id="btypeq" type="text" placeholder="Rechercher un type…" autocomplete="off"
+        <input id="btypeq" type="text" placeholder="Rechercher un thème…" autocomplete="off"
           style="width:100%;padding:7px 10px 7px 32px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;outline:none;color:var(--ink)"
           oninput="filterTypes(this.value)">
       </div>
       <ul id="btypelist" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:300px;overflow-y:auto">${opts}</ul>
-      <p id="btypeempty" style="display:none;text-align:center;color:var(--muted);font-size:13px;margin:12px 0">Aucun type trouvé</p>`,
+      <p id="btypeempty" style="display:none;text-align:center;color:var(--muted);font-size:13px;margin:12px 0">Aucun thème trouvé</p>`,
     foot:`${cancel("Annuler")}<button class="btn primary" id="btypeok" type="button" disabled data-popok="bulktype">Valider</button>`});
   // focus le champ après rendu
   setTimeout(() => { const q = document.getElementById("btypeq"); if(q) q.focus(); }, 50);
@@ -3020,7 +3415,7 @@ if($("exportxlsx")) $("exportxlsx").title = "Export non disponible dans cet envi
 function buildXmlXls(){
   const rows = visible();
   const lumiLabel = v => v === "off" ? "Inactif" : v === "draft" ? "Brouillon" : v === "ok" ? "Relu" : v;
-  const data = [["Nom","Fichier PDF","Type","Résumé","Points importants","Notions","Lumi","Actif","Pages","Téléchargements","Lecteurs","Questions","Date d'ajout"]];
+  const data = [["Nom","Fichier PDF","Thème document","Résumé","Points importants","Notions","Lumi","Actif","Pages","Téléchargements","Lecteurs","Questions","Date d'ajout"]];
   rows.forEach(d => data.push([
     d.name||"", d.file||"", d.type||"", d.subj||"", d.points||"",
     (d.kwSet||d.kw||[]).join(", "),
@@ -3054,6 +3449,7 @@ $("exportxlsx").addEventListener("click", async () => {
   }
 });
 
+if(!DOCS.some(x => x.id === sel)) sel = DOCS[0]?.id; // la sélection par défaut (id 1) peut ne pas exister
 renderUx(); all();
 
 // Fermeture de la dialog multiconf (doit être dans le module pour accéder à $)
@@ -3228,13 +3624,118 @@ document.addEventListener("click", e => {
 document.addEventListener("input", e => {
   if(e.target.id === "reldlg-q" && relBackdrop.open) rdRefresh();
 });
+
+// ── Champs multilignes : hauteur ajustée au texte ───────────────────────────
+function fitTA(el){
+  if(!el || !el.isConnected || !el.offsetParent) return;   // champ masqué : rien à mesurer
+  el.rows = 1;                       // sinon « rows » impose une hauteur minimale de 3 lignes
+  el.style.height = "auto";
+  el.style.height = el.scrollHeight + 2 + "px";
+}
+const fitAll = root => (root.matches && root.matches("textarea.inl") ? [root] : [...(root.querySelectorAll ? root.querySelectorAll("textarea.inl") : [])]).forEach(fitTA);
+document.addEventListener("input", e => { if(e.target.matches && e.target.matches("textarea.inl")) fitTA(e.target); }, true);
+new MutationObserver(muts => requestAnimationFrame(() => muts.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && fitAll(n)))))
+  .observe(document.body, {childList:true, subtree:true});
+addEventListener("resize", () => fitAll(document));
+// Volet ou pop-up qui s'ouvre avec une animation : on remesure à la fin
+document.addEventListener("transitionend", e => fitAll(e.target), true);
+document.addEventListener("toggle", e => fitAll(e.target), true);
+
+// ── Lecture à voix haute du résumé ───────────────────────────────────────────
+// Préparation du texte reprise de Compagnon V1 (static/js/compagnon.js) : sigles, numéros, « Services+ »…
+// Prononciation : les sigles sont épelés ou lus comme un mot, selon l'usage ; les abréviations
+// développées (« LP » → « licence pro »). Sans cela, la voix lit « BUT » comme « but » ou « SUP »
+// comme « sup' » de façon variable selon le navigateur.
+const SAY = {
+  'LP': 'licence pro', 'L3': 'licence 3', 'BUT': 'B U T', 'BTS': 'B T S', 'CFA': 'C F A', 'GEA': 'G E A',
+  'GC2F': 'G C 2 F', 'MCRC': 'M C R C', 'RNCP': 'R N C P', 'OPCO': 'opco', 'ECTS': 'E C T S',
+  'IFIS': 'ifis', 'IAE': 'I A E', 'IUT': 'I U T', 'UFR': 'U F R', 'SEG': 'S E G', 'DCG': 'D C G',
+  'DSCG': 'D S C G', 'CAP': 'cap', 'CQP': 'C Q P', 'TFP': 'T F P', 'ATQS': 'A T Q S', 'GEIQ': 'gé-ik',
+  'GE': 'G E', 'PME': 'P M E', 'SFI': 'S F I', 'RCLS': 'R C L S', 'CPNEFP': 'C P N E F P',
+  'AFGSU': 'A F G S U', 'ROME': 'rome', 'APL': 'A P L', 'VISALE': 'visale', 'ALJT': 'A L J T',
+  'URHAJ': 'U R H A J', 'AKTO': 'akto', 'SUP': 'sup', 'IDCC': 'I D C C', 'ESS': 'E S S', 'RH': 'R H',
+  'BUT2': 'B U T 2', 'BUT3': 'B U T 3', 'SAV': 'S A V', 'ADEFSA': 'A D E F S A', 'FJT': 'F J T', 'EPI': 'E P I',
+  'EPNL': 'E P N L', 'HCR': 'H C R', 'DGEFP': 'D G E F P', 'UGE': 'U G E', 'UE': 'U E', 'TOEIC': 'toïk',
+  'TC': 'T C', 'SIREN': 'siren', 'SAE': 'S A E', 'RSSI': 'R S S I', 'RSCH': 'R S C H', 'RJT': 'R J T',
+  'QSE': 'Q S E', 'PDC': 'P D C', 'JIP': 'J I P', 'INA': 'ina', 'FPA': 'F P A', 'FOAD': 'F O A D',
+  'ETT': 'E T T', 'ENSA': 'ènsa', 'CV': 'C V', 'CRM': 'C R M', 'CIEL': 'ciel', 'CDD': 'C D D', 'CDI': 'C D I',
+  'BTP': 'B T P', 'BEP': 'B E P', 'SIO': 'S I O', 'NDRC': 'N D R C', 'NRC': 'N R C', 'GMAO': 'G M A O',
+  'ERP': 'E R P', 'RGPD': 'R G P D', 'DEEE': 'D E E E', 'EUR': 'euros', 'CCN': 'C C N', 'IA': 'I A',
+};
+// Sigle épelé (« R N C P ») : chaque lettre écrite comme un mot français qui se prononce sans ambiguïté
+// (« erre cé elle esse »), séparée par des virgules courtes. Laissées seules ou collées par un trait
+// d'union, les lettres sont mal lues par certaines voix (« P 36077 » → « page », « C » → « cent »,
+// « èr-cé-èl-èss » lu comme un seul mot).
+const LETTERS = {A: 'a', B: 'bé', C: 'cé', D: 'dé', E: 'euh', F: 'effe', G: 'gé', H: 'ache', I: 'i', J: 'ji',
+  K: 'ka', L: 'elle', M: 'emme', N: 'ènne', O: 'o', P: 'pé', Q: 'ku', R: 'erre', S: 'esse', T: 'té', U: 'u',
+  V: 'vé', W: 'double vé', X: 'ixe', Y: 'i grec', Z: 'zède'};
+function spellOut(seq){ return seq.split(' ').map(c => LETTERS[c] || c).join(' '); }
+const SIGLE_RE = /\b[A-Z][A-Z0-9]{1,6}\b/g;
+function sayable(text){
+  // « RNCP 36077 » : le nombre qui suit un sigle épelé est annoncé comme un numéro
+  return spoken(text.replace(/\b([A-Z][A-Z0-9]{1,6}) (\d{3,})\b/g,
+    (m, w, n) => SAY[w] && / /.test(SAY[w]) ? `${w}, numéro ${n}` : m));
+}
+function spoken(text){
+  return text
+    .replace(/\b(\d{1,2})[-/](\d{1,2})[-/](\d{4})\b/g, '$1/$2/$3')
+    .replace(/\bbac\s*\+\s*(\d)/gi, 'bac plus $1')
+    .replace(/\b(\d{4})\s*[-–]\s*(\d{4})\b/g, '$1 à $2')                 // 2026-2027, 2023-2030
+    .replace(/\b([1-8])e\b/g, (m, n) => ['', 'premier', 'deuxième', 'troisième', 'quatrième', 'cinquième', 'sixième', 'septième', 'huitième'][n])
+    .replace(/\+(?=\s|$|[.,;:])/g, ' plus')                                // Services+
+    .replace(/\b([A-Z])(\d{4})\b/g, (m, l, n) => `${LETTERS[l]}, ${n}`)               // code ROME K2301
+    .replace(SIGLE_RE, (w, at, all) => {                                    // deux sigles qui se suivent : une pause entre les deux
+      const say = !SAY[w] ? w : / /.test(SAY[w]) ? spellOut(SAY[w]) : SAY[w];
+      return /^ [A-Z]{2}/.test(all.slice(at + w.length)) ? say + ',' : say;
+    })
+    .replace(/\s*–\s*/g, ', ').replace(/\s*\(\s*/g, ', ').replace(/\s*\)\s*/g, ', ')
+    .replace(/,\s*,/g, ',').replace(/,\s*([.;:!?…])/g, '$1').replace(/\s+/g, ' ').trim();
+}
+// Meilleure voix française disponible : voix « naturelles » / en ligne (Edge, Chrome) d'abord
+function frenchVoice(){
+  const vs = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang));
+  const score = v => (/^fr(-|_)FR/i.test(v.lang) ? 4 : 0) + (/natural|neural|online/i.test(v.name) ? 8 : 0)
+    + (/google/i.test(v.name) ? 3 : 0) + (v.localService ? 0 : 1);
+  return vs.sort((a, b) => score(b) - score(a))[0] || null;
+}
+// Sigles des documents AKTO absents du dictionnaire de V1
+Object.assign(SAY, {'VAE': 'V A E', 'TP': 'T P', 'BTSA': 'B T S A', 'AFGSU2': 'A F G S U 2', 'AFEST': 'afest',
+  'CACES': 'cacèsse', 'DSI': 'D S I', 'ISO': 'iso', 'NIS2': 'nisse 2', 'RSE': 'R S E', 'QHSE': 'Q H S E',
+  'QVCT': 'Q V C T', 'TISF': 'T I S F', 'ASSP': 'A S S P', 'DUT': 'D U T', 'FEST': 'fest', 'PCA': 'P C A',
+  'EPR': 'E P R', 'SAV': 'S A V'});
+if("speechSynthesis" in window) speechSynthesis.getVoices(); // les voix se chargent en arrière-plan
+let speakBtn = null;
+function stopSpeak(){
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  if(speakBtn){ speakBtn.classList.remove("on"); speakBtn.textContent = "🔊"; speakBtn.dataset.tip = "Écouter le résumé"; speakBtn = null; }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-speak]"); if(!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if(!("speechSynthesis" in window)){ toast("La lecture à voix haute n'est pas disponible dans ce navigateur"); return; }
+  const wasMe = speakBtn === b;
+  stopSpeak();
+  if(wasMe) return;                                   // second clic : arrêt
+  const ta = b.closest(".form-field")?.querySelector("textarea");
+  const text = (ta && ta.value || "").trim();
+  if(!text){ toast("Le résumé est vide"); return; }
+  const u = new SpeechSynthesisUtterance(sayable(text));
+  u.lang = "fr-FR"; u.rate = 0.95;
+  const fr = frenchVoice();
+  if(fr) u.voice = fr;
+  u.onend = u.onerror = () => { if(speakBtn === b) stopSpeak(); };
+  speakBtn = b; b.classList.add("on"); b.textContent = "⏹"; b.dataset.tip = "Arrêter la lecture";
+  speechSynthesis.speak(u);
+}, true);
+// Changement d'écran (fiche fermée, autre document) : la lecture s'arrête
+new MutationObserver(() => { if(speakBtn && !speakBtn.isConnected) stopSpeak(); }).observe(document.body, {childList:true, subtree:true});
 </script>
 
 <!-- Pop-up confirmation enrichissement multi-documents -->
 <dialog id="multiconf">
   <header style="display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)">
     <span style="display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--blue-soft);font-size:18px">✦</span>
-    <div style="flex:1"><h3 style="margin:0;font-size:16px;font-weight:800;color:var(--navy)">Confirmer l'enrichissement</h3><small style="color:var(--muted);font-size:12px;font-weight:600">Vérifiez et ajustez avant de consommer vos jetons</small></div>
+    <div style="flex:1"><h3 id="mc-title" style="margin:0;font-size:16px;font-weight:800;color:var(--navy)">Confirmer l'enrichissement</h3><small id="mc-sub" style="color:var(--muted);font-size:12px;font-weight:600">Vérifiez et ajustez avant de consommer vos jetons</small></div>
     <button id="multiconf-close" type="button" style="border:0;background:#f1f4f8;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px;color:var(--muted)">✕</button>
   </header>
 </dialog>
