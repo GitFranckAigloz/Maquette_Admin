@@ -24,6 +24,17 @@ button{font:inherit;cursor:pointer}
 .top nav{margin-left:auto;display:flex;gap:26px;align-items:center;font-weight:600}
 .top nav span{opacity:.92}
 .top nav .on{opacity:1;border-bottom:2px solid #fff;padding-bottom:4px}
+.mq-tools{position:relative}
+.mq-tools summary{list-style:none;cursor:pointer;opacity:.92}
+.mq-tools summary::-webkit-details-marker{display:none}
+.mq-tools[open] summary{opacity:1}
+.mq-drop{position:absolute;right:-20px;top:calc(100% + 14px);width:290px;background:#fff;border-radius:8px;box-shadow:0 8px 28px rgba(15,30,60,.22);z-index:90;display:flex;flex-direction:column;padding:4px 0;font-weight:500}
+.mq-tool{display:flex;align-items:center;gap:14px;padding:11px 18px;color:#1d2433;font-size:14px;line-height:1.3;text-decoration:none;border-top:1px solid #EEF0F3;opacity:1!important}
+.mq-tool:first-child{border-top:none}
+.mq-tool svg{width:17px;height:17px;flex:none;fill:none;stroke:#1d2433;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mq-tool.mq-new{font-weight:700;cursor:pointer}
+.mq-tool.mq-new:hover{background:#F2F6FC}
+.mq-tool img{width:20px;height:20px;border-radius:50%;flex:none}
 .acct{display:flex;align-items:center;gap:10px;border-left:1px solid #ffffff40;padding-left:22px}
 .acct b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#ffffff25;font-size:12px}
 .banner{background:#fff8e6;border-bottom:1px solid #f1dca8;color:#6d5200;padding:8px 28px;font-size:13px;display:flex;gap:14px;align-items:center}
@@ -31,7 +42,7 @@ button{font:inherit;cursor:pointer}
 .banner button.on{background:var(--lumi);border-color:var(--lumi);color:#fff}
 /* Mise en page */
 .pagehead{padding:22px 28px 0}
-main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;padding:0 28px 40px;align-items:start}
+main{display:grid;grid-template-columns:351px minmax(0,1fr);gap:22px;padding:0 28px 40px;align-items:start}
 /* Écran plein : chaque colonne a son propre ascenseur, comme l'Explorateur Windows */
 html,body{height:100%}
 body{display:flex;flex-direction:column;overflow:hidden}
@@ -69,6 +80,14 @@ main>.docs{height:100%;min-height:0}
 .types li button.on em{background:#fff;color:var(--navy-2)}
 .types li button.zero{color:#9aa6b4}
 .types li.sep{height:1px;background:var(--line);margin:6px 4px}
+/* Recherche dans l'arbre des thèmes (#typesq) */
+.tsearch{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:0 9px;height:34px;margin:0 2px 8px;background:#fff;font-size:13px}
+.tsearch:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #1565c018}
+.tsearch input{border:0;outline:0;flex:1;min-width:0;font:inherit;font-size:13px;font-weight:500;background:none}
+.types li.grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:4px 10px 2px}
+.types li button .hit-t{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:1px}
+.types li.none{color:var(--muted);font-size:13px;padding:8px 10px}
+.types mark{background:#fff1a8;color:inherit;border-radius:2px}
 /* Sous-thèmes : fenêtre au survol d'un thème (position calculée par placeFlyout : le menu défile) */
 .types li.flywrap > button::after{content:"›";flex:none;margin-left:-2px;color:var(--muted);font-weight:700;font-size:15px}
 .types li button .cursub{display:block;font-size:11.5px;font-weight:600;color:var(--navy-2);opacity:.85;margin-top:1px}
@@ -171,6 +190,24 @@ tbody tr:hover{background:#f7fafd}
 tbody tr.sel{background:var(--blue-soft);box-shadow:inset 3px 0 0 var(--blue)}
 .dname{display:flex;gap:10px;align-items:center;font-weight:700}
 .dname small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+/* Colonne « Nom du document » de largeur fixe : nom sur une ligne, « … » s'il dépasse, nom complet au survol */
+#throw th[data-sort="name"],td.tdname{width:380px;max-width:380px}
+td.tdname .dname{min-width:0}
+.dn-text{min-width:0;flex:1}
+.dn-title{display:block;max-width:315px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Liste des documents : lignes plus basses (cellules, pictogramme PDF, bascules, bouton ⋯) */
+#rows td{padding:4px 10px}
+#rows .pdfico{width:24px;height:24px;border-radius:6px;font-size:7px}
+#rows .switch{padding:2px 8px 2px 3px;gap:6px}
+#rows .switch i{width:26px;height:15px}
+#rows .switch i::after{width:11px;height:11px}
+#rows .switch.on i::after{left:13px}
+#rows .morebtn{width:26px;height:26px;font-size:16px;border-radius:7px}
+#rows .typesel{padding-top:2px;padding-bottom:2px}
+#rows .typesel .subinl{color:var(--muted);font-size:12px}
+/* Thème en lecture seule dans la liste (il se change dans la fiche du document) */
+#rows .typesel.ro{display:block;cursor:inherit}
+#rows .typesel.ro:hover{border-color:transparent;background:transparent}
 .pdfico{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#fdecec;color:#e53935;font:800 8px Inter}
 .date{font-weight:600}.date small{display:block;color:var(--muted);font-weight:500}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px;white-space:nowrap}
@@ -275,8 +312,11 @@ tbody tr.sel{background:var(--blue-soft);box-shadow:inset 3px 0 0 var(--blue)}
 .relpick-btn:hover{border-color:var(--blue);background:var(--blue-soft)}
 .relpick-btn .rb-count{font-size:12px;font-weight:800;background:var(--blue);color:#fff;border-radius:999px;padding:1px 8px;flex:none}
 .relpick-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.rel-lien{font-size:10.5px;font-weight:700;color:#7a5af8;background:#f1edff;border-radius:999px;padding:0 6px;white-space:nowrap}
 .relpick-chip{display:inline-flex;align-items:center;gap:5px;background:var(--blue-soft);border:1.5px solid var(--blue-line);border-radius:999px;padding:2px 7px 2px 9px;font-size:12px;font-weight:600;color:var(--navy-2)}
 .relpick-chip i{flex:none;font-style:normal;font-size:9px;line-height:1;color:var(--muted);border:1px solid var(--line);border-radius:50%;width:14px;height:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff}
+.relpick-open{color:inherit;text-decoration:none;cursor:pointer}
+.relpick-open:hover{text-decoration:underline}
 .relpick-chip i:hover{background:var(--red);border-color:var(--red);color:#fff}
 /* Badges et animation IA */
 .ai-badge{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(90deg,#6d4bd8,#a78bfa);color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:1px 7px;vertical-align:middle;margin-left:4px;letter-spacing:.03em}
@@ -780,7 +820,7 @@ em.ro{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size
 .files.row3 .file{flex-wrap:nowrap}
 .files.row3 .acts{margin-left:auto;gap:4px}
 .files.row3 .acts button{width:28px;height:28px;font-size:12px}
-#ftip{position:fixed;z-index:70;max-width:360px;background:#14202e;color:#fff;font:500 12px/1.45 Inter;padding:7px 10px;border-radius:8px;box-shadow:0 10px 24px #0f2a4a40;pointer-events:none;opacity:0;transition:opacity .12s;overflow-wrap:anywhere}
+#ftip{position:fixed;z-index:70;max-width:360px;background:#14202e;color:#fff;font:500 12px/1.45 Inter;padding:7px 10px;border-radius:8px;box-shadow:0 10px 24px #0f2a4a40;pointer-events:none;opacity:0;transition:opacity .12s;overflow-wrap:anywhere;white-space:pre-line}
 #ftip.on{opacity:1}
 /* Bandeau haut du volet : même bleu que le bandeau LumivaPDF, texte blanc */
 .sidehead{background:linear-gradient(90deg,#0f4c8a 0%,#1e4f7a 45%,#6d4bd8 100%)!important;border-bottom:0!important;height:60px;box-sizing:border-box;padding:0 28px!important}
@@ -826,7 +866,7 @@ em.ro{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size
 .combo.none{color:var(--amber);font-style:italic}
 #cpop{position:fixed;z-index:80;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 44px #0f2a4a33;display:none;flex-direction:column;max-height:320px;overflow:hidden}
 #cpop.on{display:flex}
-.csearch{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.csearch{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);flex:none}
 .csearch input{flex:1;border:0;outline:0;font:inherit;font-size:14px}
 #clist{list-style:none;margin:0;padding:6px;overflow:auto}
 #clist li{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;font-size:13.5px;cursor:pointer}
@@ -1012,7 +1052,23 @@ dialog::backdrop{background:#0f2a4a66}
   <nav>
     <span>👤 Mes lecteurs ▾</span>
     <span class="on">🗂 Mes documents ▾</span>
-    <span>⚙ Outils ▾</span>
+    <!-- Menu « Outils » : outils de LumivaPDF (sans action), puis « Gérer le cycle de vie des documents »
+         (classement par ancienneté, Compagnon V1 /admin/akto/cycle-de-vie) et « Paramétrer le Compagnon » →
+         administration de la licence akto de Compagnon V1 (adresse calculée par v1Admin, nouvel onglet) -->
+    <details class="mq-tools">
+      <summary>⚙ Outils ▾</summary>
+      <div class="mq-drop">
+        <span class="mq-tool"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></svg>Landing-page par défaut</span>
+        <span class="mq-tool"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>Personnaliser l'e-mail par défaut</span>
+        <span class="mq-tool"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>Personnaliser l'e-mail de forward</span>
+        <span class="mq-tool"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>Types de documents</span>
+        <span class="mq-tool"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 13h6M9 16.5h6M9 9.5h2"/></svg>Bibliothèque de fichiers de surcharge</span>
+        <span class="mq-tool"><svg viewBox="0 0 24 24"><path d="M11 4h2M11 20h2M12 4v16"/><rect x="3" y="8" width="6" height="8" rx="1"/><path d="M15 8h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-5"/></svg>Paramétrer les champs du lecteur</span>
+        <span class="mq-tool"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/><path d="m12 12 7-7M16 5h3v3"/></svg>Paramétrer le score du lecteur</span>
+        <a class="mq-tool mq-new" id="cfgCycle" target="_blank" href="http://127.0.0.1:5001/admin/akto/cycle-de-vie"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/><path d="M12 8v4l3 2"/></svg>Gérer le cycle de vie des documents</a>
+        <a class="mq-tool mq-new" id="cfgCompagnon" target="_blank" href="http://127.0.0.1:5001/admin/akto/"><img id="cfgPicto" alt="">Paramétrer le Compagnon</a>
+      </div>
+    </details>
     <button type="button" id="lumichip" hidden data-tip="Lumi indexe des documents en arrière-plan : cliquez pour voir l'avancement"></button>
     <div class="acct"><b>FA</b> Franck100 AIGLOZ100 ▾</div>
   </nav>
@@ -1021,6 +1077,8 @@ dialog::backdrop{background:#0f2a4a66}
 <main>
   <nav class="card types scroll" aria-label="Thèmes document">
     <h3>Thèmes document <span class="ux" data-ux="15">15</span></h3>
+    <!-- Recherche dans l'arbre, comme dans les listes de choix du thème : thèmes puis sous-thèmes trouvés -->
+    <label class="tsearch">🔍<input id="typesq" type="search" placeholder="Rechercher un thème ou un sous-thème…" autocomplete="off" aria-label="Rechercher un thème ou un sous-thème"></label>
     <ul id="types"></ul>
   </nav>
 
@@ -1068,6 +1126,7 @@ dialog::backdrop{background:#0f2a4a66}
             <th class="thsort" data-sort="type">Thème document <span class="ux" data-ux="11">11</span></th>
             <th class="thlumi thsort" data-sort="lumi"><img src="data:image/png;base64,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" width="24" height="24" alt="Compagnon Lumi" data-tip="Compagnon Lumi : activer ou désactiver le compagnon de lecture sur chaque document"></th>
             <th class="thsort" data-sort="statut">Statut</th>
+            <th class="thsort" data-sort="library" data-tip="Document proposé dans la Bibliothèque des lecteurs (Compagnon)">Bibliothèque</th>
             <th style="width:44px"></th>
           </tr></thead>
           <tbody id="rows"></tbody>
@@ -1153,6 +1212,20 @@ const DB_BASE = location.protocol.startsWith("http")
   : "http://127.0.0.1:5050/api/data";
 let _dbMode = "local"; // "server" | "local"
 
+// Outils › Paramétrer le Compagnon : administration de la licence akto de Compagnon V1. Page relayée par
+// V1 (http://127.0.0.1:5001/maquette-admin/) : même serveur, /admin/akto/ ; page servie sur le 5050 ou
+// ouverte en fichier : V1 sur le port 5001 du même poste.
+const V1_ADMIN = (location.protocol.startsWith("http") && location.port !== "5050")
+  ? new URL("/admin/akto/", location.href).href
+  : `http://${location.protocol.startsWith("http") ? location.hostname : "127.0.0.1"}:5001/admin/akto/`;
+document.getElementById("cfgCompagnon").href = V1_ADMIN;
+// Outils › Gérer le cycle de vie des documents : classement des documents de la licence par ancienneté
+// et suivi des mises à jour (page /admin/akto/cycle-de-vie de Compagnon V1)
+document.getElementById("cfgCycle").href = new URL("cycle-de-vie", V1_ADMIN).href;
+document.getElementById("cfgPicto").src = new URL("/static/img/lumi_picto.png", V1_ADMIN).href;
+document.addEventListener("click", e => { const m = document.querySelector(".mq-tools"); if(m && !e.target.closest(".mq-tools")) m.open = false; });
+document.addEventListener("keydown", e => { if(e.key === "Escape"){ const m = document.querySelector(".mq-tools"); if(m) m.open = false; } });
+
 async function dbProbe(){
   try {
     const r = await fetch(`${DB_BASE}/documents/index.json`, {signal: AbortSignal.timeout(600)});
@@ -1165,6 +1238,14 @@ async function dbProbe(){
 // États d'affichage jamais enregistrés (sinon « Lumi indexe… » resterait affiché après un rechargement)
 const NOSAVE = (k, v) => (k === "aiBusy" || k === "aiQueued") ? undefined : v;
 // Sauvegarde : PUT /api/data/documents/:id/meta.json  ou localStorage
+// Statut actif / inactif d'un document. Inactif : il disparaît aussi de la Bibliothèque des lecteurs
+// (library = false) ; réactivé : il y revient s'il y était avant (libraryAvantInactif)
+function setActive(d, on){
+  if(!!d.active === !!on) return;
+  d.active = !!on;
+  if(!on){ if(d.library !== false){ d.libraryAvantInactif = true; d.library = false; } }
+  else if(d.libraryAvantInactif){ d.library = true; delete d.libraryAvantInactif; }
+}
 async function saveDocs(){
   if(_dbMode === "server"){
     // Sauvegarder chaque document modifié (on sauvegarde tout pour simplifier)
@@ -1345,10 +1426,15 @@ function renderChips(){
 }
 // Recherche sans accents ni majuscules, sur le nom du document, le nom du fichier PDF, le type et les mots clés
 const fold = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+// Recherche dans l'arbre (#typesq), comme dans les listes de choix du thème : sans accents ni
+// majuscules, les thèmes qui correspondent (sous-thèmes au survol) puis les sous-thèmes trouvés en
+// lignes « Thème › Sous-thème » directement cliquables. « Tous les documents » reste affiché.
 function renderTypes(){
+  const qv = ($("typesq") && $("typesq").value) || "", qn = fold(qv.trim());
+  const match = (t, label = t) => !qn || fold(label).includes(qn);
   const n = t => DOCS.filter(d => d.type === t).length;
-  const item = (k, label, c, color) => `<li><button type="button" data-typ="${esc(k)}" class="${typ===k?"on":""} ${c?"":"zero"}"><i class="dot" style="background:${color}"></i><span>${esc(label)}</span><em>${c}</em></button></li>`;
-  const used = TYPES.filter(t => n(t)), empty = TYPES.filter(t => !n(t));
+  const item = (k, label, c, color, extra = "") => `<li><button type="button" data-typ="${esc(k)}" class="${typ===k?"on":""} ${c?"":"zero"}"><i class="dot" style="background:${color}"></i><span>${k === "*" ? esc(label) : hl(label, qv)}${extra}</span><em>${c}</em></button></li>`;
+  const used = TYPES.filter(t => n(t) && match(t)), empty = TYPES.filter(t => !n(t) && match(t));
   // Sous-thèmes : fenêtre qui s'ouvre à droite du thème au survol (ou au clavier), avec leur
   // nombre et « Sans sous-thème » s'il en reste ; un clic filtre la liste (placeFlyout)
   const flyout = t => {
@@ -1362,15 +1448,40 @@ function renderTypes(){
   };
   const itemT = (t, c, color) => {
     const fly = flyout(t);
-    let h = item(t, t, c, color);
-    if(typ === t && sub !== "*") h = h.replace(`<span>${esc(t)}</span>`, `<span>${esc(t)}<small class="cursub">› ${esc(sub || "Sans sous-thème")}</small></span>`);
+    const h = item(t, t, c, color, typ === t && sub !== "*" ? `<small class="cursub">› ${esc(sub || "Sans sous-thème")}</small>` : "");
     return fly ? h.replace("<li>", '<li class="flywrap">').replace('<button type="button"', '<button type="button" aria-haspopup="menu"').replace(/<\/li>$/, fly + "</li>") : h;
   };
+  // Sous-thèmes trouvés (tous ceux du thème, comme dans sa fenêtre)
+  const hits = qn ? TYPES.flatMap(t => subsOf(t).filter(s => fold(s).includes(qn)).map(s => [t, s])) : [];
+  const hit = ([t, s]) => { const c = DOCS.filter(d => d.type === t && (d.sub || "") === s).length;
+    return `<li><button type="button" class="subhit ${typ===t && sub===s?"on":""} ${c?"":"zero"}" data-typ="${esc(t)}" data-sub="${esc(s)}"><i class="dot" style="background:${tcol(t)}"></i><span><small class="hit-t">${esc(t)} ›</small>${hl(s, qv)}</span><em>${c}</em></button></li>`; };
+  const undef = match("", "Indéfini à classer");
+  const sections = [used.map(t => itemT(t, n(t), tcol(t))).join(""), empty.map(t => itemT(t, 0, "#d5dce4")).join(""),
+    hits.length ? `<li class="grp">Sous-thèmes</li>` + hits.map(hit).join("") : ""].filter(Boolean);
   $("types").innerHTML = item("*", "Tous les documents", DOCS.length, "var(--navy)")
-    + item("", "Indéfini", n(""), "#e0a100") + '<li class="sep"></li>'
-    + used.map(t => itemT(t, n(t), tcol(t))).join("") + (empty.length ? '<li class="sep"></li>' : "")
-    + empty.map(t => itemT(t, 0, "#d5dce4")).join("");
+    + (undef ? item("", "Indéfini", n(""), "#e0a100") : "")
+    + sections.map(x => '<li class="sep"></li>' + x).join("")
+    + (qn && !undef && !sections.length ? `<li class="none">Aucun thème ni sous-thème ne correspond</li>` : "");
   if($("listtitle")) $("listtitle").textContent = typ === "*" ? "Tous les documents" : typ === "" ? "Indéfini" : sub === "*" ? typ : `${typ} › ${sub || "Sans sous-thème"}`;
+}
+// Champ de recherche de l'arbre : Entrée choisit le premier résultat, flèches pour passer du champ
+// aux résultats et d'un résultat à l'autre, Échap vide le champ
+{
+  const inp = $("typesq"), tl = $("types");
+  const items = () => [...tl.querySelectorAll(":scope > li > button[data-typ]")];
+  const first = () => items()[inp.value.trim() && items().length > 1 ? 1 : 0];
+  inp.addEventListener("input", () => { if(typeof flyHide === "function") flyHide(0); renderTypes(); });
+  inp.addEventListener("keydown", e => {
+    if(e.key === "Enter"){ e.preventDefault(); if(inp.value.trim()) first()?.click(); }
+    else if(e.key === "ArrowDown"){ e.preventDefault(); first()?.focus(); }
+    else if(e.key === "Escape" && inp.value){ e.preventDefault(); e.stopImmediatePropagation(); inp.value = ""; renderTypes(); }
+  });
+  tl.addEventListener("keydown", e => {
+    if(e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const all = items(), i = all.indexOf(document.activeElement); if(i < 0) return;
+    e.preventDefault();
+    const nx = all[i + (e.key === "ArrowDown" ? 1 : -1)]; if(nx) nx.focus(); else if(e.key === "ArrowUp") inp.focus();
+  });
 }
 // Fenêtre des sous-thèmes : à droite du thème survolé, gardée dans l'écran
 function placeFlyout(li){
@@ -1416,6 +1527,7 @@ function sortKey(d, col){
   if(col === "type")     return fold(d.type || "\xff"); // Indéfini en fin
   if(col === "lumi")     return d.lumi === "off" ? 1 : 0; // actifs en premier
   if(col === "statut")   return d.active ? 0 : 1;
+  if(col === "library")  return d.active && d.library !== false ? 0 : 1;
   return "";
 }
 function visible(){
@@ -1439,14 +1551,16 @@ function renderRows(){
     const [ll, lc] = LUMI[d.lumi];
     return `<tr data-id="${d.id}" class="${drawer && d.id===sel?"sel":""} ${d.aiBusy?"ai-row":""}">
       <td><input type="checkbox" data-c="${d.id}" ${checked.has(d.id)?"checked":""} aria-label="Sélectionner"></td>
-      <td><div class="dname"><span class="pdfico" data-openpdf="${d.id}" data-tip="Ouvrir le PDF enrichi dans un nouvel onglet" role="button">PDF</span><span>${esc(d.name)}<small>${d.pages} pages${d.dup?" · doublon probable":""}${d.aiBusy?'<span class="aibusy">Lumi indexe…</span>':d.aiQueued?'<span class="aiwait">⏳ En attente de Lumi</span>':""}</small></span>${_sameFile(d)?`<span class="file-dup-ico" data-tip="Doublon potentiel : un autre document utilise le même fichier PDF (${esc(d.file||'')})">⚠</span>`:""}</div></td>
+      <td class="tdname"><div class="dname"><span class="pdfico" data-openpdf="${d.id}" data-tip="Ouvrir le PDF enrichi dans un nouvel onglet" role="button">PDF</span><span class="dn-text"><span class="dn-title" data-tip="${esc(d.name)}">${esc(d.name)}</span>${d.dup||d.aiBusy||d.aiQueued?`<small>${d.dup?"Doublon probable":""}${d.aiBusy?'<span class="aibusy">Lumi indexe…</span>':d.aiQueued?'<span class="aiwait">⏳ En attente de Lumi</span>':""}</small>`:""}</span>${_sameFile(d)?`<span class="file-dup-ico" data-tip="Doublon potentiel : un autre document utilise le même fichier PDF (${esc(d.file||'')})">⚠</span>`:""}</div></td>
       <td class="date">${createdOf(d)}</td>
       <td class="date">${d.d}</td>
-      <td><div class="typesel-wrap"><button type="button" class="typesel ${d.type?"":"none"}" data-settype="${d.id}" aria-label="Thème du document" data-typeval="${esc(d.type)}">${d.type?esc(d.type):"Indéfini"}</button>${d.sub?`<small class="subline" title="Sous-thème">› ${esc(d.sub)}</small>`:""}</div></td>
+      <td><div class="typesel-wrap"><span class="typesel ro ${d.type?"":"none"}" data-tip="${d.type?esc(d.type+(d.sub?" › "+d.sub:"")):"Thème indéfini"}">${d.type?esc(d.type):"Indéfini"}${d.sub?`<span class="subinl"> › ${esc(d.sub)}</span>`:""}</span></div></td>
       <td><div class="lumicell"><button type="button" class="switch lumi ${d.lumi==="off"?"":"on"}" data-lumirow="${d.id}" data-tip="${d.lumi==="off"?"Activer le compagnon Lumi sur ce document":"Désactiver le compagnon Lumi sur ce document"}"><i></i>${d.lumi==="off"?"Inactif":"Actif"}</button></div></td>
       <td><button type="button" class="switch ${d.active?"on":""}" data-actrow="${d.id}" data-tip="${d.active?"Rendre le document inactif":"Rendre le document actif"}"><i></i>${d.active?"Actif":"Inactif"}</button></td>
+      <td>${(() => { const on = d.active && d.library !== false;
+        return `<button type="button" class="switch ${on?"on":""}" data-librow="${d.id}" ${d.active?"":"disabled style=\"opacity:.5;cursor:not-allowed\""} data-tip="${!d.active?"Document inactif : il n'est pas dans la Bibliothèque des lecteurs":on?"Retirer ce document de la Bibliothèque des lecteurs":"Proposer ce document dans la Bibliothèque des lecteurs"}"><i></i>${on?"Oui":"Non"}</button>`; })()}</td>
       <td class="tdmore"><button type="button" class="morebtn" data-more="${d.id}" data-tip="Actions" aria-label="Actions">⋯</button></td></tr>`;
-  }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px">Aucun document</td></tr>`;
+  }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:30px">Aucun document</td></tr>`;
   $("total").textContent = v.length ? `${(pageNo-1)*pageSize+1}–${(pageNo-1)*pageSize+shown.length} sur ${v.length} document${v.length>1?"s":""}` : "Aucun document";
   if($("listcount")) $("listcount").textContent = `${v.length} document${v.length>1?"s":""}`;
   $("bulk").classList.toggle("show", checked.size>0);
@@ -1457,21 +1571,36 @@ function thumbSm(d){
   return `<svg viewBox="0 0 118 160" width="32" height="43" style="flex:none;border-radius:3px;overflow:hidden"><rect width="118" height="160" fill="#fff"/><rect x="0" y="0" width="118" height="44" fill="${c}"/><rect x="10" y="54" width="98" height="40" rx="4" fill="${c}" opacity=".18"/></svg>`;
 }
 // Affichage simple des documents liés (vue fiche, lecture seule)
+// Raisons des documents liés proposées par Lumi ({id: {lien, force, raison}}) : formulaire ouvert, sinon fiche
+function whyOf(selfId){
+  if(form && (form.id ?? null) === (selfId ?? null)) return form.relatedWhy || {};
+  const d = DOCS.find(x => x.id === selfId);
+  return (d && d.relatedWhy) || {};
+}
 function relLinkedList(selected, selfId){
   const linked = DOCS.filter(d => d.id !== selfId && selected.includes(d.id));
   if(!linked.length) return `<span style="color:var(--muted);font-style:italic">Aucun document lié</span>`;
-  return linked.map(d => `<span style="display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;background:#fff;margin:2px">${esc(d.name||"Sans titre")}</span>`).join("");
+  const why = whyOf(selfId);
+  return linked.map(d => { const w = why[d.id];
+    return `<span${w ? ` data-tip="${esc("✦ " + relTip(w))}"` : ""} style="display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;background:#fff;margin:2px"><a class="relpick-open" href="${esc(relPdfUrl(d))}" target="_blank" rel="noopener" data-relopen="${d.id}">${esc(d.name||"Sans titre")}</a>${w ? `<span class="rel-lien">✦ ${esc(w.lien)}</span>` : ""}</span>`; }).join("");
 }
+
+// Document lié : son PDF s'ouvre dans un nouvel onglet (servi par server.js ; sans serveur, simple message)
+function relPdfUrl(d){ return `${DB_BASE}/documents/${d.id}/document.pdf`; }
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-relopen]"); if(!a) return;
+  e.stopImmediatePropagation(); ftip.classList.remove("on");
+  if(_dbMode !== "server"){ e.preventDefault(); toast("PDF disponible seulement avec le serveur de la maquette (start.bat)"); }
+}, true);
 
 // Rendu du bouton + chips pour le formulaire
 function relPickerBtn(selected, selfId){
   const linked = DOCS.filter(d => d.id !== selfId && selected.includes(d.id));
-  const chips = linked.map(d =>
-    `<span class="relpick-chip" title="${esc(d.name||"Sans titre")}">
-      <span style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block">${esc(d.name||"Sans titre")}</span>
+  const why = whyOf(selfId);
+  const chips = linked.map(d => { const w = why[d.id]; return `<span class="relpick-chip" data-tip="${esc((d.name||"Sans titre") + (w ? "\n✦ " + relTip(w) : ""))}">
+      <a class="relpick-open" href="${esc(relPdfUrl(d))}" target="_blank" rel="noopener" data-relopen="${d.id}" style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block">${esc(d.name||"Sans titre")}</a>${w ? `<span class="rel-lien">${esc(w.lien)}</span>` : ""}
       <i data-relpick-rm="${d.id}" aria-label="Retirer">✕</i>
-    </span>`
-  ).join("");
+    </span>`; }).join("");
   return `<button type="button" class="relpick-btn" id="openreldlg">
     <span style="font-size:16px">🔗</span>
     <span style="flex:1">Gérer les documents liés…</span>
@@ -1566,6 +1695,7 @@ function renderSide(){
         <dl class="covermeta">
           <dt>Création</dt><dd>${createdOf(d)}</dd>
           <dt>Statut</dt><dd><button type="button" class="switch ${d.active?"on":""}" id="act" data-tip="${d.active?"Rendre inactif : le document disparaît aussi de la bibliothèque du compagnon":"Rendre actif"}"><i></i>${d.active?"Actif":"Inactif"}</button>${ux(3)}</dd>
+          <dt>Bibliothèque</dt><dd><button type="button" class="switch ${d.library===false||!d.active?"":"on"}" id="libtog" ${d.active?"":"disabled style=\"opacity:.5;cursor:not-allowed\""} data-tip="${!d.active?"Document inactif : il n'est pas dans la Bibliothèque des lecteurs (il y revient s'il est réactivé)":d.library===false?"Montrer ce document dans la Bibliothèque des lecteurs (Compagnon)":"Retirer ce document de la Bibliothèque des lecteurs : il reste actif, mais n'est plus proposé dans la Bibliothèque"}"><i></i>${d.library===false||!d.active?"Non":"Oui"}</button></dd>
           <dt>Supprimer</dt><dd><button type="button" class="trash" data-pop="delete" data-tip="Supprimer le document (confirmation demandée)" aria-label="Supprimer le document">🗑</button></dd>
           <dt>Compagnon</dt><dd><button type="button" class="switch lumi ${d.lumi==="off"?"":"on"}" id="lumitog" data-tip="${d.lumi==="off"?"Activer le compagnon Lumi sur ce document":"Désactiver le compagnon Lumi"}"><i></i>${d.lumi==="off"?"Inactif":"Actif"}</button></dd>
           <dt>Réindexer</dt><dd><button type="button" class="histbtn" data-pop="reindex" data-tip="Réindexer le document : relecture du PDF, vérification des citations et mise à jour de la recherche" aria-label="Réindexer le document">↻</button></dd>
@@ -1644,8 +1774,8 @@ const SAMPLE = {file:"document-exemple.pdf", title:"Exemple de document", pages:
 function openForm(m, d){
   mode = m; drawer = true;
   form = m === "edit"
-    ? {id:d.id, file:d.file, title:d.name, subject:d.subj||"", points:d.points||"", kw:[...(d.kwSet||[])], related:[...(d.related||[])], type:d.type, sub:d.sub||"", sur:"lib", hideLinks:false, hideTips:false, lumi:d.lumi!=="off", pages:d.pages, sugg:{summary:d.summary, kw:d.kw}, newPdf:false, aiState:undefined}
-    : {file:"", title:"", subject:"", points:"", kw:[], related:[], type: typ==="*" ? "" : typ, sub:"", sur:"none", hideLinks:false, hideTips:false, lumi:true, index:true, pages:null, sugg:null, aiState:undefined};
+    ? {id:d.id, file:d.file, title:d.name, subject:d.subj||"", points:d.points||"", kw:[...(d.kwSet||[])], related:[...(d.related||[])], relatedWhy:Object.assign({}, d.relatedWhy||{}), relatedManual:[...(d.relatedManual||[])], relatedNo:[...(d.relatedNo||[])], type:d.type, sub:d.sub||"", sur:"lib", hideLinks:false, hideTips:false, lumi:d.lumi!=="off", pages:d.pages, sugg:{summary:d.summary, kw:d.kw}, newPdf:false, aiState:undefined}
+    : {file:"", title:"", subject:"", points:"", kw:[], related:[], type: typ==="*" ? "" : typ, sub:"", sur:"none", hideLinks:false, hideTips:false, lumi:true, index:true, library:true, pages:null, sugg:null, aiState:undefined};
   renderRows(); renderSide();
 }
 function renderForm(){
@@ -1772,6 +1902,12 @@ function renderForm(){
             <label class="opts" style="width:fit-content"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="tgl" id="fhl" ${f.hideLinks?"checked":""}> Cacher le soulignement des liens</span></label>
           </div>
 
+          ${edit ? "" : `<!-- Bibliothèque des lecteurs (Compagnon) : le document y est proposé ou non -->
+          <div class="form-field">
+            <label>Bibliothèque</label>
+            <label class="opts" style="width:fit-content" data-tip="Proposer ce document dans la Bibliothèque des lecteurs (Compagnon)"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="tgl" id="flib" ${f.library!==false?"checked":""}> ${f.library!==false?"Oui":"Non"}</span></label>
+          </div>`}
+
         </div>
       </div>
       ${f.stage === 2 ? recapResult(f) : f.stage === 1.5 ? recapRunning(f) : recapStep1(f, steps, missing, edit)}
@@ -1888,6 +2024,9 @@ function openMultiConfirm(){
     sub: form.type ? (form.sub || "") : "",
     lumi: !!form.lumi,
     related: form.related ? form.related.slice() : [],
+    relatedWhy: Object.assign({}, form.relatedWhy || {}),
+    relatedManual: (form.relatedManual || []).slice(),
+    relatedNo: (form.relatedNo || []).slice(),
     kw: form.kw ? form.kw.slice() : []
   };
   _buildMultiConfirmDOM();
@@ -2088,19 +2227,27 @@ function _mcCreate(actives, p, lumi){
     actives.slice().reverse().forEach(fname => {
       const name = fname.replace(/\.(pdf|zip)$/i,"").replace(/[-_]+/g," ");
       const id = DOCS.length ? Math.max(...DOCS.map(d => d.id).filter(x => !isNaN(x))) + 1 : 1;
-      const doc = {id, created:dateStr, name, file:fname, type:p.type, sub:p.sub||"", d:dateStr, h:timeStr, active:true,
+      const doc = {id, created:dateStr, name, file:fname, type:p.type, sub:p.sub||"", d:dateStr, h:timeStr, active:true, library:p.library!==false,
         lumi:p.lumi?"draft":"off", pages:_mcPages(fname, lumi), links:0, anom:0,
         summary:SAMPLE.summary, kw:SAMPLE.kw, kwSet:p.kw||[], subj:"", points:"", related:p.related||[],
         q:[], stats:{dl:0,readers:0,questions:0,profile:0}, top:[], notions:[], warnings:[]};
       lumiToDoc(lumi[fname], doc);
       DOCS.unshift(doc);
     });
-    // Documents liés : calculés une fois tous les documents du lot présents
+    // Documents liés : calculés une fois tous les documents du lot présents (notions communes tout de suite,
+    // puis Lumi affine en arrière-plan) ; les documents choisis à la main dans le formulaire sont gardés
+    const toRelate = [];
     actives.forEach(fname => {
       const doc = DOCS.find(d => d.file === fname && lumi[fname]);
-      if(doc && !(p.related||[]).length) doc.related = suggestRelated(doc.kwSet, doc.id);
+      if(!doc) return;
+      // Choix faits à la main dans le formulaire : gardés, Lumi complète jusqu'à 3
+      doc.relatedManual = (p.relatedManual || []).slice(); doc.relatedNo = (p.relatedNo || []).slice();
+      doc.relatedWhy = Object.assign({}, p.relatedWhy || {});
+      if(!(p.related||[]).length) doc.related = suggestRelated(doc.kwSet, doc.id);
+      toRelate.push(doc);
     });
     saveDocs().then(async () => {
+      relateDocs(toRelate);
       const toAnalyse = [];
       for(const fname of actives){
         const doc = DOCS.find(d => d.file === fname); if(!doc) continue;
@@ -2147,7 +2294,8 @@ function runAiFill(sugg){
     ? (typeof src.points === "string" ? src.points.split(/\n+/).filter(Boolean) : src.points)
     : []);
   const kwList    = src.keywords || src.kw || [];
-  const relList   = src.related  || [];
+  // related : liste d'ids, ou promesse de {ids, why} (Lumi, lumiRelated) attendue après les notions
+  const relSrc    = src.related  || [];
   const pts = ptsList.map(p => "• " + String(p).replace(/^•\s*/, "")).join("\n");
 
   form.aiState = "running"; form.subject = ""; form.points = ""; form.kw = []; renderForm();
@@ -2162,29 +2310,34 @@ function runAiFill(sugg){
           form.points = pts;
           // Phase 3 : mots-clés un par un
           form.kw = [];
+          const f = form;
           kwList.forEach((k, i) => setTimeout(() => {
-            if(!form) return;
+            if(form !== f) return;
             form.kw.push(k); renderForm();
-            if(i === kwList.length - 1 && relList.length === 0){
-              form.aiState = "done"; renderForm();
-              toast("✦ Lumi a pré-rempli les champs — vérifiez et ajustez si besoin");
-            }
           }, i * 220));
-          // Phase 4 : documents liés un par un
-          relList.forEach((rid, i) => setTimeout(() => {
-            if(!form) return;
-            if(!(form.related||[]).includes(rid)){ (form.related = form.related||[]).push(rid); }
-            renderForm();
-            if(i === relList.length - 1){
+          // Phase 4 : documents liés un par un, quand Lumi les a trouvés et que les notions sont posées
+          const kwDone = new Promise(ok => setTimeout(ok, kwList.length * 220));
+          Promise.all([Promise.resolve(relSrc).catch(() => []), kwDone]).then(([rel]) => {
+            if(form !== f) return;
+            const ids = Array.isArray(rel) ? rel : (rel && rel.ids) || [];
+            // Liens choisis ou retirés à la main dans le formulaire respectés ; Lumi complète jusqu'à 3
+            const m = mergeRelated(form, {ids, why: (rel && rel.why) || {}}, form.id ?? null);
+            form.relatedWhy = m.why;
+            form.related = (form.related || []).filter(id => m.related.includes(id));
+            const add = m.related.filter(id => !form.related.includes(id));
+            const finish = () => {
+              if(form !== f) return;
               form.aiState = "done"; renderForm();
               toast("✦ Lumi a pré-rempli les champs — vérifiez et ajustez si besoin");
-            }
-          }, kwList.length * 220 + i * 280));
-          // Fin immédiate si ni kw ni related
-          if(!kwList.length && !relList.length){
-            form.aiState = "done"; renderForm();
-            toast("✦ Lumi a pré-rempli les champs — vérifiez et ajustez si besoin");
-          }
+            };
+            if(!add.length) return finish();
+            add.forEach((rid, i) => setTimeout(() => {
+              if(form !== f) return;
+              if(!form.related.includes(rid)) form.related.push(rid);
+              renderForm();
+              if(i === add.length - 1) finish();
+            }, i * 280));
+          });
         });
       }, 300);
     });
@@ -2224,6 +2377,108 @@ function suggestRelated(keywords, excludeId){
     return {id:x.id, score};
   }).filter(x => x.score >= 3).sort((a, b) => b.score - a.score).slice(0, 3).map(x => x.id);
 }
+// Documents liés proposés par Lumi (serveur, lumi-lies.js) : présélection par identifiants (ROME, RNCP…) et
+// ressemblance des textes, puis Claude ne garde que les documents utiles au lecteur, avec le type de lien et
+// une raison (~5 s). Renvoie {ids, why: {id: {lien, force, raison}}} ; sans serveur ou si Claude ne répond pas :
+// ancien calcul par notions communes (suggestRelated), sans raison.
+async function lumiRelated(doc, selfId){
+  const kw = (doc.kwSet && doc.kwSet.length) ? doc.kwSet : (doc.keywords || doc.kw || []);
+  if(_dbMode === "server"){
+    try{
+      const body = {doc: {id: selfId ?? null, name: doc.name || doc.title || "", type: doc.type || "", sub: doc.sub || "",
+        summary: doc.summary || doc.subject || doc.subj || "", points: doc.points || doc.points_cles || "", kwSet: kw}};
+      const r = await fetch(`${DB_BASE}/related`, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+      const data = await r.json().catch(() => ({}));
+      if(r.ok && Array.isArray(data.related)){
+        const why = {};
+        data.related.forEach(x => { why[x.id] = {lien: x.lien, force: x.force, raison: x.raison}; });
+        return {ids: data.related.map(x => x.id), why};
+      }
+      console.warn("[Lumi] documents liés :", data.error || r.status);
+    } catch(e){ console.warn("[Lumi] documents liés :", e); }
+  }
+  return {ids: suggestRelated(kw, selfId), why: {}, fallback: true};
+}
+// Affine en arrière-plan les documents liés d'une liste de fiches (création multiple), une à la fois
+async function relateDocs(docs){
+  for(const d of docs){
+    const m = mergeRelated(d, await lumiRelated(d, d.id), d.id);
+    d.related = m.related; d.relatedWhy = m.why;
+    await saveDoc(d);
+    renderRows(); renderSide();
+    refreshBacklinks(d);
+  }
+}
+// ── Choix de l'administrateur ──
+// relatedManual : liens ajoutés à la main (toujours gardés quand Lumi recalcule) ;
+// relatedNo : liens retirés à la main (Lumi ne les propose plus). o = fiche ou formulaire.
+const MAX_REL = 3;
+function toggleRelated(o, rid){
+  o.related = o.related || [];
+  if(o.related.includes(rid)){
+    o.related = o.related.filter(x => x !== rid);
+    o.relatedManual = (o.relatedManual || []).filter(x => x !== rid);
+    o.relatedNo = [...new Set([...(o.relatedNo || []), rid])];
+  } else {
+    o.related.push(rid);
+    o.relatedManual = [...new Set([...(o.relatedManual || []), rid])];
+    o.relatedNo = (o.relatedNo || []).filter(x => x !== rid);
+  }
+}
+// Proposition de Lumi + choix de l'administrateur : liens manuels d'abord, puis ceux de Lumi (sauf refusés)
+// jusqu'à MAX_REL en tout. Renvoie {related, why}.
+function mergeRelated(o, rel, selfId){
+  const exists = id => id !== selfId && DOCS.some(x => x.id === id);
+  const manual = (o.relatedManual || []).filter(exists);
+  const no = new Set(o.relatedNo || []);
+  const lumi = (rel.ids || []).filter(id => exists(id) && !manual.includes(id) && !no.has(id));
+  const related = [...manual, ...lumi.slice(0, Math.max(0, MAX_REL - manual.length))];
+  const old = o.relatedWhy || {}, why = {};
+  for(const id of related){ const w = (rel.why || {})[id] || (manual.includes(id) ? old[id] : null); if(w) why[id] = w; }
+  return {related, why};
+}
+// Recalculs en arrière-plan des autres documents, un à la fois (Claude ~5 s chacun). Sans Claude (repli
+// par notions communes), les autres documents ne sont pas touchés.
+let _relQ = Promise.resolve();
+function queueRelate(b, motif){
+  _relQ = _relQ.then(async () => {
+    if(!DOCS.includes(b)) return;
+    const rel = await lumiRelated(b, b.id);
+    if(rel.fallback || !DOCS.includes(b)) return;
+    const m = mergeRelated(b, rel, b.id);
+    if(m.related.join() === (b.related || []).join() && JSON.stringify(m.why) === JSON.stringify(b.relatedWhy || {})) return;
+    b.related = m.related; b.relatedWhy = m.why;
+    await saveDoc(b);
+    logHist(b, "Documents liés", motif);
+    renderRows(); renderSide();
+  }).catch(e => console.warn("[Lumi] documents liés :", e));
+}
+// Liens dans l'autre sens : chaque document que d cite et qui ne cite pas encore d est réévalué ; Claude décide
+// s'il garde d, avec une raison écrite de son point de vue (un document refusé à la main n'est pas reproposé).
+function refreshBacklinks(d){
+  for(const id of d.related || []){
+    const b = DOCS.find(x => x.id === id);
+    if(b && !(b.related || []).includes(d.id) && !(b.relatedNo || []).includes(d.id))
+      queueRelate(b, `Recalculés après l'ajout ou la mise à jour de « ${d.name || "Sans titre"} »`);
+  }
+}
+// Suppression : le document disparaît des liens des autres (le serveur fait de même dans les meta.json) ;
+// un document qui perd un lien proposé par Lumi est réévalué pour en retrouver un autre.
+function unlinkDeleted(ids, names){
+  for(const b of DOCS){
+    const lost = ids.filter(id => (b.related || []).includes(id));
+    for(const k of ["related", "relatedManual", "relatedNo"]) if(Array.isArray(b[k])) b[k] = b[k].filter(x => !ids.includes(x));
+    if(b.relatedWhy) ids.forEach(id => delete b.relatedWhy[id]);
+    if(lost.length) queueRelate(b, `Recalculés après la suppression de ${lost.map(id => `« ${names[id] || id} »`).join(", ")}`);
+  }
+}
+// Raisons des documents liés encore présents dans la liste (un document retiré à la main perd la sienne)
+function keepWhy(f){
+  const why = {};
+  for(const id of f.related || []) if(f.relatedWhy && f.relatedWhy[id]) why[id] = f.relatedWhy[id];
+  return why;
+}
+function relTip(w){ return w ? `${w.lien}${w.raison ? " : " + w.raison : ""}` : ""; }
 // Réindexation : Lumi remplit résumé, points importants, notions et documents liés.
 // Le serveur prend l'analyse de Compagnon V1 si elle existe, sinon Claude lit le PDF rangé dans data/
 // (30 s à 2 min). Le nom et le type choisis restent. Renvoie {ok, source} ou {ok:false, error}.
@@ -2234,9 +2489,11 @@ async function reindexDoc(d, force = true){
     const data = await r.json().catch(() => ({}));
     if(!r.ok || !data.summary) return {ok:false, error: data.error || `erreur ${r.status}`};
     lumiToDoc(data, d);
-    d.related = suggestRelated(d.kwSet, d.id);
+    const m = mergeRelated(d, await lumiRelated(d, d.id), d.id);   // liens choisis ou refusés à la main respectés
+    d.related = m.related; d.relatedWhy = m.why;
     if(d.lumi === "off") d.lumi = "draft";
     await saveDoc(d);
+    refreshBacklinks(d);
     return {ok:true, source:data.source};
   } catch(e){ return {ok:false, error:"serveur injoignable"}; }
 }
@@ -2361,7 +2618,8 @@ function applyLumiForm(data){
     else if(form.type !== data.type) form.typeSugg = data.type;
   }
   runAiFill({summary: fitSummary(data.summary), points_cles: data.points_cles, keywords: data.keywords,
-             related: suggestRelated(data.keywords, form.id)});
+             related: lumiRelated({name: form.title || data.title, type: form.type || data.type, sub: form.sub,
+                                  summary: data.summary, points: data.points_cles, kwSet: data.keywords}, form.id)});
 }
 document.addEventListener("click", e => {
   if(mode === "view" || !form) return;
@@ -2426,6 +2684,7 @@ function readForm(){
   if($("fht")) f.hideTips = $("fht").checked;
   if($("flumi")) f.lumi = $("flumi").checked;
   if($("findexchk")) f.index = $("findexchk").checked;
+  if($("flib")) f.library = $("flib").checked;
   if($("fcredit")) f.creditOk = $("fcredit").checked;
   const r = document.querySelector('input[name=sur]:checked'); if(r) f.sur = r.value;
 }
@@ -2443,7 +2702,10 @@ function saveForm(){
   const f = form;
   if(mode === "edit"){
     const d = DOCS.find(x => x.id === f.id);
-    Object.assign(d, {name:f.title, type:f.type, sub:f.sub||"", subj:f.subject, points:f.points, kwSet:f.kw, related:f.related||[]});
+    const before = (d.related||[]).join();
+    Object.assign(d, {name:f.title, type:f.type, sub:f.sub||"", subj:f.subject, points:f.points, kwSet:f.kw, related:f.related||[], relatedWhy:keepWhy(f),
+      relatedManual:f.relatedManual||[], relatedNo:f.relatedNo||[]});
+    if(!f.newPdf && (d.related||[]).join() !== before) refreshBacklinks(d);   // nouveau PDF : fait après la réanalyse
     if(f.newPdf && f.file){ d.file = f.file; uploadPdf(d.id, f.file).then(up => { if(up) analyseDocs([d], "Lumi analyse le nouveau PDF"); }); }
     if(!f.lumi) d.lumi = "off"; else if(d.lumi === "off" || f.newPdf) d.lumi = "draft";
     saveDocs();
@@ -2453,8 +2715,8 @@ function saveForm(){
   }
   const now = new Date(); const dd = String(now.getDate()).padStart(2,"0"); const mm = String(now.getMonth()+1).padStart(2,"0"); const yy = now.getFullYear(); const hh = String(now.getHours()).padStart(2,"0"); const mi = String(now.getMinutes()).padStart(2,"0");
   const dateStr = dd+"/"+mm+"/"+yy; const timeStr = hh+":"+mi;
-  const newDoc = {created:dateStr, name:f.title, file:f.file, type:f.type, sub:f.sub||"", d:dateStr, h:timeStr, active:true, lumi:f.lumi?"draft":"off", pages:f.pages||1, links:0, anom:0,
-    summary:f.subject||SAMPLE.summary, kw:f.kw&&f.kw.length?f.kw.slice():SAMPLE.kw, kwSet:f.kw||[], subj:f.subject, points:f.points||"", related:f.related||[], q:[], stats:{dl:0,readers:0,questions:0,profile:0}, top:[], notions:[], warnings:[]};
+  const newDoc = {created:dateStr, name:f.title, file:f.file, type:f.type, sub:f.sub||"", d:dateStr, h:timeStr, active:true, library:f.library!==false, lumi:f.lumi?"draft":"off", pages:f.pages||1, links:0, anom:0,
+    summary:f.subject||SAMPLE.summary, kw:f.kw&&f.kw.length?f.kw.slice():SAMPLE.kw, kwSet:f.kw||[], subj:f.subject, points:f.points||"", related:f.related||[], relatedWhy:keepWhy(f), relatedManual:f.relatedManual||[], relatedNo:f.relatedNo||[], q:[], stats:{dl:0,readers:0,questions:0,profile:0}, top:[], notions:[], warnings:[]};
   // En mode serveur : POST pour créer (l'id est attribué par le serveur et l'index.json mis à jour)
   // En mode local : id calculé localement
   if(_dbMode === "server"){
@@ -2463,6 +2725,7 @@ function saveForm(){
       else newDoc.id = DOCS.length ? Math.max(...DOCS.map(d=>d.id).filter(x=>!isNaN(x)))+1 : 1;
       if(serverId) uploadPdf(serverId, newDoc.file).then(up => { if(up && !newDoc.subj) analyseDocs([newDoc]); });
       DOCS.unshift(newDoc);
+      if(newDoc.subj) refreshBacklinks(newDoc);   // sans résumé : fait après l'analyse du PDF
       mode = "view"; form = null; drawer = false; filter = "all"; typ = "*"; all();
       toast(f.lumi ? "Enrichissement lancé · Lumi prépare le compagnon" : "Document ajouté");
     });
@@ -2470,6 +2733,7 @@ function saveForm(){
     newDoc.id = DOCS.length ? Math.max(...DOCS.map(d=>d.id).filter(x=>!isNaN(x)))+1 : 1;
     DOCS.unshift(newDoc);
     saveDocs();
+    refreshBacklinks(newDoc);
     mode = "view"; form = null; drawer = false; filter = "all"; typ = "*"; all();
     toast(f.lumi ? "Enrichissement lancé · Lumi prépare le compagnon" : "Document ajouté");
   }
@@ -2500,7 +2764,7 @@ document.addEventListener("click", e => {
   if(t.closest("#fclearai")){ readForm(); form.subject = ""; form.aiState = undefined; renderForm(); return; }
   if(t.closest("#fclearkw")){ readForm(); form.kw = []; form.aiState = undefined; renderForm(); return; }
   if(t.closest("[data-typesugg]")){ readForm(); form.type = form.typeSugg; form.typeAi = true; form.typeSugg = null; renderForm(); return; }
-  if(t.closest("#fclearrel")){ readForm(); form.related = []; form.aiState = undefined; renderForm(); return; }
+  if(t.closest("#fclearrel")){ readForm(); form.related = []; form.relatedManual = []; form.aiState = undefined; renderForm(); return; }
   if(t.closest("#allkw")){ readForm(); form.sugg.kw.forEach(k => form.kw.includes(k) || form.kw.push(k)); renderForm(); return; }
   const as = t.closest("[data-addsug]"); if(as){ readForm(); form.kw.push(as.dataset.addsug); renderForm(); return; }
   if(t.closest("#addkw")){ readForm(); const k = $("fkw").value.trim(); if(k && !form.kw.includes(k)) form.kw.push(k); renderForm(); $("fkw").focus(); return; }
@@ -2866,10 +3130,10 @@ function popOk(act){
   const _navMsg = {studio:"↗ LumivaStudio ouvert dans un nouvel onglet", open:"↗ PDF ouvert dans un nouvel onglet"}[act];
   if(_navMsg){ closePop(); toastNav(_navMsg); return; }
   const msg = {lp:"Landing page enregistrée", pdf:"PDF enrichi enregistré · réindexation du compagnon lancée", xls:"Rapport téléchargé", copy:"Lien copié"}[act];
-  if(act === "delete"){ DOCS.splice(DOCS.indexOf(d), 1); dbDeleteDoc(d.id); sel = DOCS[0]?.id; drawer = false; all(); toast("Document supprimé"); return; }
+  if(act === "delete"){ DOCS.splice(DOCS.indexOf(d), 1); unlinkDeleted([d.id], {[d.id]: d.name}); dbDeleteDoc(d.id); sel = DOCS[0]?.id; drawer = false; all(); toast("Document supprimé"); return; }
   if(act === "bulktype"){ const tv = bulkTypeSel; const n = checked.size; if(tv === undefined) return; [...checked].forEach(id=>{ const d=DOCS.find(x=>x.id===id); if(d){ d.type=tv; fixSub(d); } }); saveDocs(); closePop(); all(); toast(`🏷 Thème ${tv ? `« ${tv} »` : "« Indéfini »"} appliqué à ${n} document${n>1?"s":""}`); return; }
-  if(act === "bulkdelete"){ const ids=[...checked]; ids.forEach(id=>{ const i=DOCS.findIndex(x=>x.id===id); if(i>=0) DOCS.splice(i,1); dbDeleteDoc(id); }); checked.clear(); sel=DOCS[0]?.id; drawer=false; all(); toast(`${ids.length} document${ids.length>1?"s":""} supprimé${ids.length>1?"s":""}`); return; }
-  if(act === "active"){ d.active = !d.active; saveDocs(); all(); toast(d.active ? "Document actif" : "Document inactif : retiré aussi de la bibliothèque du compagnon"); return; }
+  if(act === "bulkdelete"){ const ids=[...checked], names={}; ids.forEach(id=>{ const i=DOCS.findIndex(x=>x.id===id); if(i>=0){ names[id]=DOCS[i].name; DOCS.splice(i,1); } }); unlinkDeleted(ids, names); ids.forEach(id=>dbDeleteDoc(id)); checked.clear(); sel=DOCS[0]?.id; drawer=false; all(); toast(`${ids.length} document${ids.length>1?"s":""} supprimé${ids.length>1?"s":""}`); return; }
+  if(act === "active"){ setActive(d, !d.active); saveDocs(); all(); toast(d.active ? "Document actif" : "Document inactif : retiré aussi de la bibliothèque du compagnon"); return; }
   if(act === "replacepdf"){ d.file = d.file.replace(/\.pdf$/i, "") + "-v2.pdf"; const rn=new Date(); d.d=String(rn.getDate()).padStart(2,"0")+"/"+String(rn.getMonth()+1).padStart(2,"0")+"/"+rn.getFullYear(); d.h=String(rn.getHours()).padStart(2,"0")+":"+String(rn.getMinutes()).padStart(2,"0"); if(d.lumi !== "off") d.lumi = "draft"; saveDocs(); all(); toast("PDF remplacé · enrichissement et compagnon relancés"); return; }
   if(act === "surstore"){ const v = ssPick; if(mode === "view"){ d.surPick = v; renderSide(); } else { readForm(); form.surPick = v; renderForm(); } toast(`${v} choisi`); return; }
   if(act === "relu"){ if(d.lumi === "draft") d.lumi = "ok"; saveDocs(); all(); toast("Document marqué comme relu"); return; }
@@ -2957,14 +3221,19 @@ document.addEventListener("click", e => {
 }, true);
 // Infobulle du nom complet (fichiers et liens), positionnée au-dessus du texte coupé
 const ftip = Object.assign(document.createElement("div"), {id:"ftip", role:"tooltip"}); document.body.appendChild(ftip);
+// Après un clic, l'infobulle reste muette tant que la souris n'a pas bougé : la ligne redessinée
+// (bascule Statut, Bibliothèque…) ne doit pas réafficher une infobulle qui cache la ligne du dessus
+let tipMute = null;
+document.addEventListener("mousemove", e => { if(tipMute && Math.hypot(e.clientX - tipMute.x, e.clientY - tipMute.y) > 14) tipMute = null; }, true);
 document.addEventListener("mouseover", e => {
+  if(tipMute) return;
   const t = e.target.closest && e.target.closest("[data-tip]"); if(!t || t.classList.contains("qhelp")) return;
   ftip.textContent = t.dataset.tip; ftip.classList.add("on");
   const r = t.getBoundingClientRect(), w = ftip.offsetWidth, h = ftip.offsetHeight;
   ftip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + "px"; ftip.style.top = Math.max(8, r.top - h - 6) + "px";
 });
 document.addEventListener("mouseout", e => { if(e.target.closest && e.target.closest("[data-tip]")) ftip.classList.remove("on"); });
-document.addEventListener("mousedown", () => ftip.classList.remove("on"), true);
+document.addEventListener("mousedown", e => { ftip.classList.remove("on"); tipMute = {x:e.clientX, y:e.clientY}; }, true);
 // Bouton du compagnon dans la liste : bascule directe, sans ouvrir la fiche
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-lumirow]"); if(!b) return;
@@ -3015,7 +3284,12 @@ function openCombo(btn){
   const r = btn.getBoundingClientRect();
   const cw = Math.min(Math.max(r.width, 280), document.documentElement.clientWidth - 16);
   cpop.style.left = r.left + "px"; cpop.style.width = cw + "px"; cpop.style.boxSizing = "border-box";
-  const below = innerHeight - r.bottom > 320; cpop.style.top = below ? (r.bottom + 4) + "px" : ""; cpop.style.bottom = below ? "" : (innerHeight - r.top + 4) + "px";
+  // Ouverte du côté qui a le plus de place, hauteur réduite à cette place : le champ de recherche, en tête,
+  // reste toujours visible (sinon, ouverte vers le haut près du haut de l'écran, il sortait de la fenêtre)
+  const spaceBelow = innerHeight - r.bottom - 12, spaceAbove = r.top - 12;
+  const below = spaceBelow >= 320 || spaceBelow >= spaceAbove;
+  cpop.style.maxHeight = Math.max(140, Math.min(320, below ? spaceBelow : spaceAbove)) + "px";
+  cpop.style.top = below ? (r.bottom + 4) + "px" : ""; cpop.style.bottom = below ? "" : (innerHeight - r.top + 4) + "px";
   cpop.classList.add("on"); renderCombo();
   // Largeur réelle une fois affichée (bordures, contenu) : recalée dans la zone visible, barre de
   // défilement exclue, alignée sur le bord droit du bouton si elle dépasse
@@ -3062,13 +3336,25 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("click", e => { const b = e.target.closest("[data-pg]"); if(b && !b.disabled){ pageNo = +b.dataset.pg; renderRows(); } });
 $("psize").addEventListener("change", e => { pageSize = +e.target.value; pageNo = 1; renderRows(); });
+// Colonne « Bibliothèque » : bascule de la ligne (ou des lignes cochées) ; sans effet sur un document inactif
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-librow]"); if(!b) return;
+  e.stopImmediatePropagation(); ftip.classList.remove("on");
+  const d = DOCS.find(x => x.id === +b.dataset.librow); if(!d || !d.active) return;
+  const newVal = d.library === false;
+  const targets = (checked.has(d.id) && checked.size > 1 ? [...checked].map(id=>DOCS.find(x=>x.id===id)).filter(Boolean) : [d]).filter(x => x.active);
+  targets.forEach(x => { x.library = newVal; delete x.libraryAvantInactif; logHist(x, "Bibliothèque", newVal ? "Document proposé dans la Bibliothèque" : "Document retiré de la Bibliothèque"); });
+  saveDocs(); all();
+  toast(targets.length > 1 ? `${targets.length} documents ${newVal?"ajoutés à":"retirés de"} la Bibliothèque` : newVal ? `« ${d.name} » est dans la Bibliothèque des lecteurs` : `« ${d.name} » est retiré de la Bibliothèque des lecteurs`);
+}, true);
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-actrow]"); if(!b) return;
   e.stopImmediatePropagation(); ftip.classList.remove("on");
   const d = DOCS.find(x => x.id === +b.dataset.actrow);
   const newVal = !d.active;
   const targets = checked.has(d.id) && checked.size > 1 ? [...checked].map(id=>DOCS.find(x=>x.id===id)).filter(Boolean) : [d];
-  targets.forEach(x => { x.active = newVal; logHist(x, "Statut", newVal ? "Document rendu actif" : "Document rendu inactif"); });
+  targets.forEach(x => { setActive(x, newVal); logHist(x, "Statut", newVal ? "Document rendu actif" : "Document rendu inactif"); });
+  saveDocs();
   if(targets.length > 1){ all(); toast(`${targets.length} documents rendus ${newVal?"actifs":"inactifs"}`); }
   else { all(); toast(newVal ? `« ${d.name} » est actif` : `« ${d.name} » est inactif : retiré aussi de la bibliothèque du compagnon`); }
 }, true);
@@ -3113,7 +3399,7 @@ document.addEventListener("click", e => {
     return; }
   if(mmenu.classList.contains("on") && !e.target.closest("#mmenu")) mmenu.classList.remove("on");
 }, true);
-document.addEventListener("scroll", () => { mmenu.classList.remove("on"); closeTypeDrop(); }, true);
+document.addEventListener("scroll", e => { if(e.target.closest?.(".typedrop")) return; mmenu.classList.remove("on"); closeTypeDrop(); }, true);
 // Fermeture du menu ⋯ au clic en dehors
 function openStudio(d){
   // Reprend l'écran LumivaStudio : pages à gauche, page au centre (zoom, navigation, recherche, zones), propriétés de la zone à droite
@@ -3201,9 +3487,10 @@ document.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]");
   if(tb){ tab=tb.dataset.tab; renderSide(); return; }
   const ag = e.target.closest("[data-acc-go]"); if(ag){ const el=document.querySelector(`[data-acc="${ag.dataset.accGo}"]`); el.open=true; el.scrollIntoView({behavior:"smooth",block:"start"}); return; }
-  if(e.target.closest("#act2")){ const d=DOCS.find(x=>x.id===sel); d.active=!d.active; saveDocs(); all(); toast(d.active?"Document actif : visible dans la bibliothèque du compagnon":"Document inactif : retiré aussi de la bibliothèque du compagnon"); return; }
+  if(e.target.closest("#act2")){ const d=DOCS.find(x=>x.id===sel); setActive(d, !d.active); saveDocs(); all(); toast(d.active?"Document actif : visible dans la bibliothèque du compagnon":"Document inactif : retiré aussi de la bibliothèque du compagnon"); return; }
   if(e.target.closest("#lumitog")){ const d=DOCS.find(x=>x.id===sel); d.lumi = d.lumi==="off" ? "draft" : "off"; logHist(d, "Compagnon", d.lumi==="off" ? "Compagnon Lumi désactivé sur le document" : "Compagnon Lumi activé sur le document"); saveDocs(); all(); toast(d.lumi==="off" ? "Compagnon Lumi désactivé sur ce document" : "Compagnon Lumi activé · Lumi prépare le résumé et les questions types"); return; }
-  if(e.target.closest("#act")){ const d=DOCS.find(x=>x.id===sel); d.active=!d.active; logHist(d, "Statut", d.active ? "Document rendu actif" : "Document rendu inactif"); saveDocs(); all(); toast(d.active?"Document actif : visible dans la bibliothèque du compagnon":"Document inactif : retiré aussi de la bibliothèque du compagnon"); return; }
+  if(e.target.closest("#libtog")){ const d=DOCS.find(x=>x.id===sel); if(!d.active) return; delete d.libraryAvantInactif; d.library = d.library===false; logHist(d, "Bibliothèque", d.library ? "Document proposé dans la Bibliothèque" : "Document retiré de la Bibliothèque"); saveDocs(); all(); toast(d.library ? "Document visible dans la Bibliothèque des lecteurs" : "Document retiré de la Bibliothèque des lecteurs"); return; }
+  if(e.target.closest("#act")){ const d=DOCS.find(x=>x.id===sel); setActive(d, !d.active); logHist(d, "Statut", d.active ? "Document rendu actif" : "Document rendu inactif"); saveDocs(); all(); toast(d.active?"Document actif : visible dans la bibliothèque du compagnon":"Document inactif : retiré aussi de la bibliothèque du compagnon"); return; }
   const tt = e.target.closest("[data-toast]");
   if(tt){ toast(tt.dataset.toast); return; }
   const li = e.target.closest("#uxlist li");
@@ -3241,11 +3528,16 @@ function openTypeDrop(btn){
   drop.innerHTML = `<div class="typedrop-search"><input type="text" placeholder="Rechercher un thème ou un sous-thème…" autocomplete="off" id="_tdq"></div><div class="typedrop-list" id="_tdlist">${buildList("")}</div>`;
   document.body.appendChild(drop);
   _activeDrop = drop;
-  /* Position */
-  const dw = 260, dh = Math.min(320, window.innerHeight - rect.bottom - 8);
-  let left = rect.left, top = rect.bottom + 2;
+  /* Position : sous la cellule, ou au-dessus s'il n'y a pas la place ; liste réduite pour rester dans l'écran */
+  const dw = 260, vh = window.innerHeight, list = drop.querySelector(".typedrop-list");
+  const below = vh - rect.bottom - 10, above = rect.top - 10;
+  const head = drop.offsetHeight - list.offsetHeight;      // champ de recherche + marges
+  const up = below < 220 && above > below;
+  list.style.maxHeight = Math.max(100, Math.min(260, (up ? above : below) - head)) + "px";
+  let left = rect.left;
   const vw = document.documentElement.clientWidth;          // barre de défilement exclue
   if(left + dw > vw - 8) left = Math.max(8, Math.min(rect.right - dw, vw - dw - 8));
+  const top = up ? Math.max(8, rect.top - 2 - drop.offsetHeight) : rect.bottom + 2;
   drop.style.cssText += `;left:${left}px;top:${top}px;width:${dw}px`;
   const inp = drop.querySelector("#_tdq");
   inp.focus();
@@ -3336,10 +3628,10 @@ document.addEventListener("click", e => {
     [...checked].forEach(id=>{ const d=DOCS.find(x=>x.id===id); if(d) d.lumi="off"; });
     saveDocs(); all(); toast(`Lumi désactivé sur ${n} document${n>1?"s":""}`);
   } else if(act === "active"){
-    [...checked].forEach(id=>{ const d=DOCS.find(x=>x.id===id); if(d) d.active=true; });
+    [...checked].forEach(id=>{ const d=DOCS.find(x=>x.id===id); if(d) setActive(d, true); });
     saveDocs(); all(); toast(`${n} document${n>1?"s":""} rendu${n>1?"s":""} actif${n>1?"s":""}`);
   } else if(act === "inactive"){
-    [...checked].forEach(id=>{ const d=DOCS.find(x=>x.id===id); if(d) d.active=false; });
+    [...checked].forEach(id=>{ const d=DOCS.find(x=>x.id===id); if(d) setActive(d, false); });
     saveDocs(); all(); toast(`${n} document${n>1?"s":""} rendu${n>1?"s":""} inactif${n>1?"s":""}`);
   } else if(act === "reindex"){
     const docs = [...checked].map(id => DOCS.find(x => x.id === id)).filter(Boolean);
@@ -3601,21 +3893,18 @@ document.addEventListener("click", e => {
   const row = e.target.closest(".reldlg-row[data-reldlgid]");
   if(row && relBackdrop.open){
     const rid = +row.dataset.reldlgid;
-    if(form){
-      form.related = form.related || [];
-      const idx = form.related.indexOf(rid);
-      if(idx >= 0) form.related.splice(idx, 1); else form.related.push(rid);
-    } else if(_rdViewDocId !== null){
+    if(form) toggleRelated(form, rid);
+    else if(_rdViewDocId !== null){
       const d = DOCS.find(x=>x.id===_rdViewDocId);
-      if(d){ d.related = d.related || []; const idx = d.related.indexOf(rid); if(idx>=0) d.related.splice(idx,1); else d.related.push(rid); saveDocs(); }
+      if(d){ const on = (d.related||[]).includes(rid); toggleRelated(d, rid); d.relatedWhy = keepWhy(d); saveDoc(d); if(!on) refreshBacklinks(d); }
     }
     rdRefresh(); return;
   }
   const rm = e.target.closest("[data-relpick-rm]");
   if(rm){
     const rid = +rm.dataset.relpickRm;
-    if(form){ form.related = (form.related||[]).filter(x=>x!==rid); }
-    else if(_rdViewDocId !== null){ const d=DOCS.find(x=>x.id===_rdViewDocId); if(d){ d.related=(d.related||[]).filter(x=>x!==rid); saveDocs(); } }
+    if(form){ if((form.related||[]).includes(rid)) toggleRelated(form, rid); }
+    else if(_rdViewDocId !== null){ const d=DOCS.find(x=>x.id===_rdViewDocId); if(d && (d.related||[]).includes(rid)){ toggleRelated(d, rid); d.relatedWhy = keepWhy(d); saveDoc(d); } }
     rdUpdateBtn(); return;
   }
   if(e.target === relBackdrop){ rdClose(); }

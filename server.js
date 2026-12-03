@@ -20,6 +20,7 @@
  *   POST /api/data/analyse                  → analyse d'un PDF (corps binaire) avant création : type proposé + champs IA
  *   POST /api/data/documents/:id/analyse    → champs IA (Compagnon V1, sinon analyse du PDF par Claude)
  *   GET  /api/data/lumi-data?file=<pdf>    → résumé, points clés, mots-clés lus dans Compagnon V1
+ *   POST /api/data/related {doc}            → documents liés proposés par Lumi [{id, lien, force, raison}] (lumi-lies.js)
  */
 
 const http = require("http");
@@ -88,6 +89,7 @@ function nextId() {
 // ── Données IA de Compagnon V1 : voir lumi-v1.js ────────────────────────────
 const { findV1Document } = require("./lumi-v1");
 const { analysePdf } = require("./lumi-ia");
+const { relatedDocs } = require("./lumi-lies");
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -141,6 +143,29 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname.startsWith("/api/data/")) {
     const rel = pathname.slice("/api/data/".length);
+
+    // GET /api/data/sync.json → état de tous les documents (fiches + taille/date du PDF), lu par la
+    // synchronisation de Compagnon V1 (app/mirror.py) : la maquette est la référence, V1 la suit.
+    if (rel === "sync.json" && method === "GET") {
+      const entries = fs.existsSync(DOCS) ? fs.readdirSync(DOCS).filter(n => /^\d+(-|$)/.test(n)) : [];
+      const docs = entries.map(n => {
+        const m = readJson(path.join(DOCS, n, "meta.json"));
+        if (!m) return null;
+        let pdf = null;
+        try { const st = fs.statSync(path.join(DOCS, n, "document.pdf")); pdf = { size: st.size, mtime: Math.round(st.mtimeMs) }; } catch {}
+        // Champs IA de la fiche (résumé choisi, points importants, notions, documents liés et leurs raisons)
+        const kw = (Array.isArray(m.kwSet) && m.kwSet.length ? m.kwSet : m.kw) || [];
+        const points = (Array.isArray(m.points) ? m.points : String(m.points || "").split(/\n+/))
+          .map(p => String(p).replace(/^\s*[•\-*]\s*/, "").trim()).filter(Boolean);
+        return { id: m.id ?? parseInt(n), name: m.name || "", file: m.file || "", type: m.type || "", sub: m.sub || "",
+          active: m.active !== false, library: m.library !== false, lumi: m.lumi || "", pdf,
+          summary: String(m.subj || m.summary || "").trim(), points, keywords: kw.map(String),
+          related: (m.related || []).filter(x => Number.isInteger(x)), relatedWhy: m.relatedWhy || {} };
+      }).filter(Boolean).sort((a, b) => a.id - b.id);
+      const body = { format: "lumi-maquette-sync/1", docs, types: readJson(TYPES) || [], subtypes: readJson(SUBTYPES) || {} };
+      body.rev = require("crypto").createHash("sha1").update(JSON.stringify(body)).digest("hex");
+      return send(res, 200, body);
+    }
 
     // GET /api/data/lumi-data?file=<nom du PDF> → champs IA lus dans Compagnon V1
     if (rel === "lumi-data" && method === "GET") {
@@ -300,6 +325,28 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // POST /related {doc} → documents liés proposés par Lumi (présélection + jugement de Claude, lumi-lies.js)
+    if (rel === "related" && method === "POST") {
+      let doc;
+      try { doc = JSON.parse(await readBody(req)).doc; } catch {}
+      if (!doc || typeof doc !== "object") return send(res, 400, { error: "{doc} attendu" });
+      const entries = fs.existsSync(DOCS) ? fs.readdirSync(DOCS).filter(n => /^\d+(-|$)/.test(n)) : [];
+      const docs = entries.map(n => {
+        const m = readJson(path.join(DOCS, n, "meta.json"));
+        return m && { ...m, _folder: path.join(DOCS, n) };
+      }).filter(Boolean);
+      const readText = d => {
+        try { return d._folder ? fs.readFileSync(path.join(d._folder, "document.txt"), "utf8").slice(0, 200000) : ""; } catch { return ""; }
+      };
+      try {
+        const t0 = Date.now();
+        const out = await relatedDocs(doc, docs, readText);
+        return send(res, 200, { source: "claude", ms: Date.now() - t0, ...out });
+      } catch (e) {
+        return send(res, 502, { error: e.message });
+      }
+    }
+
     // DELETE /documents/:id
     const dMatch = rel.match(/^documents\/(\d+)$/);
     if (dMatch && method === "DELETE") {
@@ -307,8 +354,20 @@ const server = http.createServer(async (req, res) => {
       const folder = docFolder(id);
       if (!folder) return send(res, 404, { error: "introuvable" });
       fs.rmSync(folder, { recursive: true, force: true });
+      // Le document supprimé disparaît des documents liés des autres (liens, raisons, choix manuels)
+      let unlinked = 0;
+      for (const n of fs.readdirSync(DOCS).filter(n => /^\d+(-|$)/.test(n))) {
+        const p = path.join(DOCS, n, "meta.json"), m = readJson(p);
+        if (!m) continue;
+        const had = [m.related, m.relatedManual, m.relatedNo].some(a => Array.isArray(a) && a.includes(id))
+          || (m.relatedWhy && m.relatedWhy[id]);
+        if (!had) continue;
+        for (const k of ["related", "relatedManual", "relatedNo"]) if (Array.isArray(m[k])) m[k] = m[k].filter(x => x !== id);
+        if (m.relatedWhy) delete m.relatedWhy[id];
+        writeJson(p, m); unlinked++;
+      }
       rebuildIndex();
-      return send(res, 200, { ok: true });
+      return send(res, 200, { ok: true, unlinked });
     }
 
     return send(res, 404, { error: "route inconnue" });
