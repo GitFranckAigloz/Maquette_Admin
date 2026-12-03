@@ -226,6 +226,9 @@ td.tdname .dname{min-width:0}
 .side.open{transform:none}
 .scrim{position:fixed;inset:0;background:#0f2a4a40;opacity:0;pointer-events:none;transition:opacity .25s;z-index:14}
 .scrim.on{opacity:1;pointer-events:auto}
+/* Volet ouvert : bandeau Lumiva à 30 % d'opacité (70 % de transparence) (en plus du voile), pour laisser la vedette au volet */
+.top{transition:opacity .25s}
+body:has(.scrim.on) .top{opacity:.3}
 .sidehead{position:sticky;top:-24px;z-index:5;display:flex;align-items:center;gap:12px;background:#fff;margin:-24px -28px 16px;padding:16px 28px 12px;border-bottom:1px solid var(--line)}
 .sidehead .crumb{flex:1;margin:0!important;padding:0!important;border:0!important;font-size:18px!important;font-weight:700!important;color:var(--navy-2)!important}
 .side .close{flex:none;width:34px;height:34px;border:0;border-radius:8px;background:#f1f4f8;font-size:15px}
@@ -823,10 +826,17 @@ em.ro{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size
 #ftip{position:fixed;z-index:70;max-width:360px;background:#14202e;color:#fff;font:500 12px/1.45 Inter;padding:7px 10px;border-radius:8px;box-shadow:0 10px 24px #0f2a4a40;pointer-events:none;opacity:0;transition:opacity .12s;overflow-wrap:anywhere;white-space:pre-line}
 #ftip.on{opacity:1}
 /* Bandeau haut du volet : même bleu que le bandeau LumivaPDF, texte blanc */
-.sidehead{background:linear-gradient(90deg,#0f4c8a 0%,#1e4f7a 45%,#6d4bd8 100%)!important;border-bottom:0!important;height:60px;box-sizing:border-box;padding:0 28px!important}
-.sidehead .crumb{color:#fff!important}
-.sidehead .close{background:#ffffff1f!important;color:#fff}
-.sidehead .close:hover{background:#ffffff38!important}
+/* En-tête des volets « Créer / Modifier un document » : clair, liseré violet en haut, icône devant le
+   titre, pour ne pas se confondre avec le bandeau Lumiva (bleu foncé) juste au-dessus */
+.sidehead{background:#fff!important;border-top:3px solid #6d4bd8;border-bottom:1px solid var(--line)!important;border-radius:0;height:60px;box-sizing:border-box;padding:0 28px!important}
+.sidehead .crumb{color:var(--navy-2)!important;display:flex;align-items:center;gap:10px}
+.sidehead .sh-ico{flex:none;width:32px;height:32px;border-radius:8px;background:#EEEDFE;color:#534AB7;display:grid;place-items:center}
+.sidehead .sh-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sidehead .close{background:#f1f4f8!important;color:var(--navy-2)}
+.sidehead .close:hover{background:#e3e8ef!important}
+.cover-opts{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.cover-opts .form-field{margin:0}
+.cover-opts .form-field>label:first-child{font-size:11px}
 .lumicell{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pill.mini{font-size:11px;padding:2px 7px}
 /* Création : fiche de modification + colonne processus */
@@ -1689,7 +1699,7 @@ function renderSide(){
       <button class="ab2" type="button" data-studio="1" style="grid-column:1/-1"><span>🔗</span>LumivaStudio</button>
 </div>`;
   $("side").innerHTML = `
-    <div class="sidehead"><div class="crumb">Modifier un document ${ux(16)}</div><button type="button" class="close" id="sideclose" aria-label="Fermer">✕</button></div>
+    <div class="sidehead"><div class="crumb"><span class="sh-ico"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>Modifier un document ${ux(16)}</div><button type="button" class="close" id="sideclose" aria-label="Fermer">✕</button></div>
     <div class="sidebody scroll">
     <div class="head"><div class="coverc"><div class="thumb">${thumb(d)}</div>
         <dl class="covermeta">
@@ -1793,11 +1803,12 @@ function renderForm(){
     ? [["PDFs déposés ("+f.files.length+")", true], ["Thème choisi", !!f.type], ...(f.index ? [["Indexation", false]] : []), ["Enrichissement", f.stage === 2], ...(f.lumi ? [["Compagnon Lumi", false]] : [])]
     : [["PDF déposé", !!f.file], ["Informations", !!(f.title && f.type)], ...(f.index ? [["Indexation", false]] : []), ["Enrichissement", f.stage === 2], ...(f.lumi ? [["Compagnon Lumi", false]] : [])];
   $("side").innerHTML = `
-    <div class="sidehead"><div class="crumb">${edit ? "Modifier un document" : "Créer un document"} ${ux(17)}</div><button type="button" class="close" id="sideclose" aria-label="Fermer">✕</button></div>
+    <div class="sidehead"><div class="crumb">${edit ? `<span class="sh-ico"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>` : `<span class="sh-ico"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg></span>`}${edit ? "Modifier un document" : "Créer un document"} ${ux(17)}</div><button type="button" class="close" id="sideclose" aria-label="Fermer">✕</button></div>
     <div class="sidebody scroll">
     <div class="head creategrid ${f.stage > 1 ? "locked" : ""}">
       <div class="coverc">
         <div class="thumb">${f.file ? thumb({type:f.type}) : `<div class="nopdf">PDF<small>Aucun fichier</small></div>`}</div>
+        ${edit ? "" : `<div class="cover-opts">${formToggles(f, edit)}</div>`}
         
       </div>
       <div style="min-width:0">
@@ -1885,7 +1896,19 @@ function renderForm(){
             <input type="file" id="xfile" accept=".xls,.xlsx,.csv" hidden>
           </div>
 
-          <!-- Lumi + Indexer + Affichage : liste verticale -->
+          ${edit ? formToggles(f, edit) : ""}
+
+        </div>
+      </div>
+      ${f.stage === 2 ? recapResult(f) : f.stage === 1.5 ? recapRunning(f) : recapStep1(f, steps, missing, edit)}
+    </div></div>`;
+  // Restaurer la position de scroll après reconstruction du DOM
+  if(prevScroll > 0){ const sb = $("side").querySelector(".sidebody.scroll"); if(sb) sb.scrollTop = prevScroll; }
+}
+// Réglages du document (Compagnon Lumi, indexation, affichage PDF, Bibliothèque) : sous la vignette
+// dans « Créer un document », dans les options pour « Modifier »
+function formToggles(f, edit){
+  return `          <!-- Lumi + Indexer + Affichage : liste verticale -->
           <div class="form-field">
             <label>Compagnon Lumi</label>
             <label class="opts" style="width:fit-content"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="tgl lumi" id="flumi" ${f.lumi?"checked":""}> ${f.lumi?"Actif":"Inactif"}</span></label>
@@ -1908,12 +1931,7 @@ function renderForm(){
             <label class="opts" style="width:fit-content" data-tip="Proposer ce document dans la Bibliothèque des lecteurs (Compagnon)"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="tgl" id="flib" ${f.library!==false?"checked":""}> ${f.library!==false?"Oui":"Non"}</span></label>
           </div>`}
 
-        </div>
-      </div>
-      ${f.stage === 2 ? recapResult(f) : f.stage === 1.5 ? recapRunning(f) : recapStep1(f, steps, missing, edit)}
-    </div></div>`;
-  // Restaurer la position de scroll après reconstruction du DOM
-  if(prevScroll > 0){ const sb = $("side").querySelector(".sidebody.scroll"); if(sb) sb.scrollTop = prevScroll; }
+`;
 }
 function recapStep1(f, steps, missing, edit){
   const isMulti = !edit && f.files && f.files.length > 1;

@@ -53,6 +53,10 @@ Maquette_Admin/
 | GET | `/api/data/sync.json` | État de tous les documents (id, nom, fichier, thème, sous-thème, actif, taille/date du PDF, thèmes, sous-thèmes, `rev`) : la licence `akto` de Compagnon V1 le suit (`app/mirror.py` de V1, voir son CLAUDE.md). **La maquette est la référence des jeux d'essai** : créer, modifier ou supprimer un document ici le crée, modifie ou met de côté dans V1 (~20 s, V1 lancé) |
 | POST | `/api/data/related` | `{doc}` → documents liés proposés par Lumi `{related: [{id, lien, force, raison}]}` (`lumi-lies.js`, ~5 s ; 502 si Claude ne répond pas) |
 
+## Volets « Créer / Modifier un document »
+
+En-tête clair (`.sidehead` : fond blanc, liseré violet en haut, icône `.sh-ico` devant le titre) pour se distinguer du bandeau Lumiva ; volet ouvert (`.scrim.on`) : bandeau `.top` à 30 % d'opacité. Dans « Créer un document », les réglages Compagnon Lumi, Indexer, Affichage PDF et Bibliothèque sont sous la vignette (`formToggles`, `.cover-opts`) ; dans « Modifier », ils restent dans les options.
+
 ## Bibliothèque des lecteurs
 
 Champ `library` de `meta.json` (absent = oui) : le document est proposé, ou non, dans la Bibliothèque des lecteurs de Compagnon V1. Liste des documents : colonne « Bibliothèque » (bascule `data-librow`, triable, s'applique aux lignes cochées ; grisée sur « Non » pour un document inactif). Fiche « Modifier un document » : bascule « Bibliothèque » (`#libtog`) sous l'image, entre « Statut » et « Supprimer ». Formulaire « Créer un document » : champ « Bibliothèque » Oui / Non (`#flib`) en fin de formulaire (création simple et par lot). Envoyé dans `sync.json` (`library`) et repris par `app/mirror.py` de V1. Un document rendu inactif (fiche, menu de la ligne, actions groupées : `setActive`) sort aussi de la Bibliothèque (`library` faux, bascule grisée) ; réactivé, il y revient s'il y était avant (`libraryAvantInactif`).
