@@ -24,6 +24,9 @@
  */
 
 const http = require("http");
+// Mail du propriétaire de la licence : destinataire par défaut des alertes de téléchargement
+// (même valeur que LIC_MAIL de maquette.html ; surchargeable par la variable LIC_MAIL)
+const LIC_MAIL = (process.env.LIC_MAIL || "franckaigloz+100@gmail.com").toLowerCase();
 const fs   = require("fs");
 const path = require("path");
 
@@ -160,7 +163,10 @@ const server = http.createServer(async (req, res) => {
         return { id: m.id ?? parseInt(n), name: m.name || "", file: m.file || "", type: m.type || "", sub: m.sub || "",
           active: m.active !== false, library: m.library !== false, lumi: m.lumi || "", pdf,
           summary: String(m.subj || m.summary || "").trim(), points, keywords: kw.map(String),
-          related: (m.related || []).filter(x => Number.isInteger(x)), relatedWhy: m.relatedWhy || {} };
+          related: (m.related || []).filter(x => Number.isInteger(x)), relatedWhy: m.relatedWhy || {},
+          // Alerte téléchargement : adresses à prévenir quand un lecteur remplit la landing page
+          // (champ absent = mail du propriétaire de la licence, LIC_MAIL)
+          alertEmails: (Array.isArray(m.alertEmails) ? m.alertEmails : [LIC_MAIL]).map(String).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)) };
       }).filter(Boolean).sort((a, b) => a.id - b.id);
       const body = { format: "lumi-maquette-sync/1", docs, types: readJson(TYPES) || [], subtypes: readJson(SUBTYPES) || {} };
       body.rev = require("crypto").createHash("sha1").update(JSON.stringify(body)).digest("hex");

@@ -1760,6 +1760,12 @@ function renderSide(){
           </div>
 
           <div class="form-field">
+            <label>Alerte téléchargement</label>
+            <div class="kwed">${alertChips(alertsOf(d), "data-alertdel")}<input type="text" data-alertadd="${d.id}" placeholder="${alertsOf(d).length ? "Ajouter une adresse…" : "adresse@exemple.fr puis Entrée"}"></div>
+            <div class="inlfoot">${ALERT_HINT}</div>
+          </div>
+
+          <div class="form-field">
             <label>Affichage PDF</label>
             <label class="opts" style="width:fit-content"><button type="button" class="switch mini ${d.hideTips?"on":""}" data-opt="hideTips"><i></i></button> <span style="margin-left:6px">Cacher les tooltips</span></label>
             <label class="opts" style="width:fit-content"><button type="button" class="switch mini ${d.hideLinks?"on":""}" data-opt="hideLinks"><i></i></button> <span style="margin-left:6px">Cacher le soulignement des liens</span></label>
@@ -1777,6 +1783,21 @@ function renderSide(){
 }
 function pane2(d, t){ const o = tab; tab = t; const h = pane(d); tab = o; return h; }
 // ── Créer ou modifier un document, dans le volet ──
+// Alerte téléchargement (alertEmails du meta.json) : adresses prévenues par mail quand un lecteur
+// remplit la landing page du document pour le télécharger (envoi fait par Compagnon V1, via sync.json)
+const MAIL_RE = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/;
+const ALERT_HINT = "Chaque adresse reçoit un mail quand un lecteur remplit la landing page pour télécharger le document.";
+// Ajoute à la liste les adresses saisies (séparées par espace, virgule ou point-virgule) ; renvoie celles qui sont invalides
+function addMails(list, v){
+  const bad = [];
+  String(v || "").split(/[\s,;]+/).map(m => m.trim().toLowerCase()).filter(Boolean)
+    .forEach(m => { if(!MAIL_RE.test(m)) bad.push(m); else if(!list.includes(m)) list.push(m); });
+  return bad;
+}
+// Par défaut (champ absent du meta.json) : le mail du propriétaire de la licence (LIC_MAIL).
+// Une liste vide enregistrée veut dire « personne à prévenir » : on ne remet pas le propriétaire.
+function alertsOf(d){ return Array.isArray(d && d.alertEmails) ? d.alertEmails : [LIC_MAIL]; }
+function alertChips(list, attr){ return (list || []).map((m,i) => `<span${m === LIC_MAIL.toLowerCase() ? ' data-tip="Propriétaire de la licence"' : ""}>✉ ${esc(m)}<button type="button" ${attr}="${i}" aria-label="Retirer ${esc(m)}">✕</button></span>`).join(""); }
 const SAMPLE = {file:"document-exemple.pdf", title:"Exemple de document", pages:5,
   summary:"Résumé généré par Lumi à partir du contenu du PDF.",
   kw:["mot clé 1","mot clé 2","mot clé 3"], type:"",
@@ -1784,8 +1805,8 @@ const SAMPLE = {file:"document-exemple.pdf", title:"Exemple de document", pages:
 function openForm(m, d){
   mode = m; drawer = true;
   form = m === "edit"
-    ? {id:d.id, file:d.file, title:d.name, subject:d.subj||"", points:d.points||"", kw:[...(d.kwSet||[])], related:[...(d.related||[])], relatedWhy:Object.assign({}, d.relatedWhy||{}), relatedManual:[...(d.relatedManual||[])], relatedNo:[...(d.relatedNo||[])], type:d.type, sub:d.sub||"", sur:"lib", hideLinks:false, hideTips:false, lumi:d.lumi!=="off", pages:d.pages, sugg:{summary:d.summary, kw:d.kw}, newPdf:false, aiState:undefined}
-    : {file:"", title:"", subject:"", points:"", kw:[], related:[], type: typ==="*" ? "" : typ, sub:"", sur:"none", hideLinks:false, hideTips:false, lumi:true, index:true, library:true, pages:null, sugg:null, aiState:undefined};
+    ? {id:d.id, file:d.file, title:d.name, subject:d.subj||"", points:d.points||"", kw:[...(d.kwSet||[])], related:[...(d.related||[])], relatedWhy:Object.assign({}, d.relatedWhy||{}), relatedManual:[...(d.relatedManual||[])], relatedNo:[...(d.relatedNo||[])], alertEmails:[...alertsOf(d)], type:d.type, sub:d.sub||"", sur:"lib", hideLinks:false, hideTips:false, lumi:d.lumi!=="off", pages:d.pages, sugg:{summary:d.summary, kw:d.kw}, newPdf:false, aiState:undefined}
+    : {file:"", title:"", subject:"", points:"", kw:[], related:[], type: typ==="*" ? "" : typ, sub:"", sur:"none", hideLinks:false, hideTips:false, lumi:true, index:true, library:true, alertEmails:[LIC_MAIL.toLowerCase()], pages:null, sugg:null, aiState:undefined};
   renderRows(); renderSide();
 }
 function renderForm(){
@@ -1894,6 +1915,13 @@ function renderForm(){
             ${f.sur===k && k==="lib" ? `<span class="pickrow">${f.surPick ? `<span class="pickname">📊 ${esc(f.surPick)}</span>` : `<span class="pickname none">Aucun fichier choisi</span>`}<button type="button" class="sbtn" data-pop="surstore">Parcourir les fichiers stockés…</button></span>` : ""}
             ${f.sur===k && k==="new" ? `<span class="pickrow">${f.surNew ? `<span class="pickname">📊 ${esc(f.surNew)}</span>` : `<span class="pickname none">Aucun fichier sélectionné</span>`}<button type="button" class="sbtn" data-xbrowse>Parcourir…</button></span>` : ""}</span></label>`).join("")}</div>
             <input type="file" id="xfile" accept=".xls,.xlsx,.csv" hidden>
+          </div>
+
+          <!-- Alerte téléchargement : mails prévenus quand la landing page est remplie -->
+          <div class="form-field">
+            <label>Alerte téléchargement</label>
+            <div class="kwed">${alertChips(f.alertEmails, "data-delalert")}<input type="text" id="falertin" placeholder="${(f.alertEmails||[]).length ? "Ajouter une adresse…" : "adresse@exemple.fr puis Entrée"}"><button type="button" id="addalert" class="kwadd" aria-label="Ajouter l'adresse">+</button></div>
+            <div class="inlfoot">${ALERT_HINT}</div>
           </div>
 
           ${edit ? formToggles(f, edit) : ""}
@@ -2037,7 +2065,10 @@ function openMultiConfirm(){
   multiCancelled = new Set();
   _mcFiles = form.files.slice();
   // Capturer les paramètres du formulaire maintenant (avant tout close/reset)
+  readForm();
   _mcBatchParams = {
+    library: form.library !== false,
+    alertEmails: (form.alertEmails || []).slice(),
     type: form.type || "À classer",
     sub: form.type ? (form.sub || "") : "",
     lumi: !!form.lumi,
@@ -2245,7 +2276,7 @@ function _mcCreate(actives, p, lumi){
     actives.slice().reverse().forEach(fname => {
       const name = fname.replace(/\.(pdf|zip)$/i,"").replace(/[-_]+/g," ");
       const id = DOCS.length ? Math.max(...DOCS.map(d => d.id).filter(x => !isNaN(x))) + 1 : 1;
-      const doc = {id, created:dateStr, name, file:fname, type:p.type, sub:p.sub||"", d:dateStr, h:timeStr, active:true, library:p.library!==false,
+      const doc = {id, created:dateStr, name, file:fname, type:p.type, sub:p.sub||"", d:dateStr, h:timeStr, active:true, library:p.library!==false, alertEmails:(p.alertEmails||[]).slice(),
         lumi:p.lumi?"draft":"off", pages:_mcPages(fname, lumi), links:0, anom:0,
         summary:SAMPLE.summary, kw:SAMPLE.kw, kwSet:p.kw||[], subj:"", points:"", related:p.related||[],
         q:[], stats:{dl:0,readers:0,questions:0,profile:0}, top:[], notions:[], warnings:[]};
@@ -2703,6 +2734,7 @@ function readForm(){
   if($("flumi")) f.lumi = $("flumi").checked;
   if($("findexchk")) f.index = $("findexchk").checked;
   if($("flib")) f.library = $("flib").checked;
+  if($("falertin") && $("falertin").value.trim()){ const bad = addMails(f.alertEmails = f.alertEmails || [], $("falertin").value); $("falertin").value = bad.join(" "); }
   if($("fcredit")) f.creditOk = $("fcredit").checked;
   const r = document.querySelector('input[name=sur]:checked'); if(r) f.sur = r.value;
 }
@@ -2721,7 +2753,9 @@ function saveForm(){
   if(mode === "edit"){
     const d = DOCS.find(x => x.id === f.id);
     const before = (d.related||[]).join();
-    Object.assign(d, {name:f.title, type:f.type, sub:f.sub||"", subj:f.subject, points:f.points, kwSet:f.kw, related:f.related||[], relatedWhy:keepWhy(f),
+    const mailsAvant = alertsOf(d).join(", "), mailsApres = (f.alertEmails||[]).join(", ");
+    if(mailsAvant !== mailsApres) logHist(d, "Alerte téléchargement", mailsApres ? `Adresses prévenues : ${mailsApres}` : "Plus aucune adresse prévenue");
+    Object.assign(d, {alertEmails:(f.alertEmails||[]).slice(), name:f.title, type:f.type, sub:f.sub||"", subj:f.subject, points:f.points, kwSet:f.kw, related:f.related||[], relatedWhy:keepWhy(f),
       relatedManual:f.relatedManual||[], relatedNo:f.relatedNo||[]});
     if(!f.newPdf && (d.related||[]).join() !== before) refreshBacklinks(d);   // nouveau PDF : fait après la réanalyse
     if(f.newPdf && f.file){ d.file = f.file; uploadPdf(d.id, f.file).then(up => { if(up) analyseDocs([d], "Lumi analyse le nouveau PDF"); }); }
@@ -2733,7 +2767,7 @@ function saveForm(){
   }
   const now = new Date(); const dd = String(now.getDate()).padStart(2,"0"); const mm = String(now.getMonth()+1).padStart(2,"0"); const yy = now.getFullYear(); const hh = String(now.getHours()).padStart(2,"0"); const mi = String(now.getMinutes()).padStart(2,"0");
   const dateStr = dd+"/"+mm+"/"+yy; const timeStr = hh+":"+mi;
-  const newDoc = {created:dateStr, name:f.title, file:f.file, type:f.type, sub:f.sub||"", d:dateStr, h:timeStr, active:true, library:f.library!==false, lumi:f.lumi?"draft":"off", pages:f.pages||1, links:0, anom:0,
+  const newDoc = {created:dateStr, name:f.title, file:f.file, type:f.type, sub:f.sub||"", d:dateStr, h:timeStr, active:true, library:f.library!==false, alertEmails:(f.alertEmails||[]).slice(), lumi:f.lumi?"draft":"off", pages:f.pages||1, links:0, anom:0,
     summary:f.subject||SAMPLE.summary, kw:f.kw&&f.kw.length?f.kw.slice():SAMPLE.kw, kwSet:f.kw||[], subj:f.subject, points:f.points||"", related:f.related||[], relatedWhy:keepWhy(f), relatedManual:f.relatedManual||[], relatedNo:f.relatedNo||[], q:[], stats:{dl:0,readers:0,questions:0,profile:0}, top:[], notions:[], warnings:[]};
   // En mode serveur : POST pour créer (l'id est attribué par le serveur et l'index.json mis à jour)
   // En mode local : id calculé localement
@@ -2786,6 +2820,8 @@ document.addEventListener("click", e => {
   if(t.closest("#allkw")){ readForm(); form.sugg.kw.forEach(k => form.kw.includes(k) || form.kw.push(k)); renderForm(); return; }
   const as = t.closest("[data-addsug]"); if(as){ readForm(); form.kw.push(as.dataset.addsug); renderForm(); return; }
   if(t.closest("#addkw")){ readForm(); const k = $("fkw").value.trim(); if(k && !form.kw.includes(k)) form.kw.push(k); renderForm(); $("fkw").focus(); return; }
+  if(t.closest("#addalert")){ const v = $("falertin").value; $("falertin").value = ""; readForm(); const bad = addMails(form.alertEmails = form.alertEmails || [], v); renderForm(); if(bad.length){ $("falertin").value = bad.join(" "); toast("Adresse mail invalide : " + bad.join(", ")); } $("falertin").focus(); return; }
+  const da = t.closest("[data-delalert]"); if(da){ readForm(); form.alertEmails.splice(+da.dataset.delalert, 1); renderForm(); return; }
   const dk = t.closest("[data-delkw]"); if(dk){ readForm(); form.kw.splice(+dk.dataset.delkw, 1); renderForm(); return; }
   if(t.closest("#fsave")){ if(!t.closest("#fsave").disabled){ if(mode === "create") runEnrich(); else saveForm(); } return; }
   if(t.closest("#ffinal")){ if(!t.closest("#ffinal").disabled) saveForm(); return; }
@@ -2794,6 +2830,7 @@ document.addEventListener("click", e => {
   if(t.closest("#fcancel")){ if(mode==="edit"){ stopFormAi(); mode="view"; form=null; renderSide(); } else closeForm(); return; }
 }, true);
 document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "fkw"){ e.preventDefault(); $("addkw").click(); } });
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "falertin"){ e.preventDefault(); $("addalert").click(); } });
 // ── Pop-ups des boutons de la fiche ──
 function popup({icon, title, sub="", body, foot="", size=""}){
   $("popbox").className = "popbox " + size;
@@ -3592,6 +3629,28 @@ document.addEventListener("keydown", e => {
   if(t && e.key === "Enter"){ e.preventDefault(); const v = t.value.trim(); const d = DOCS.find(x => x.id === +t.dataset.kwadd);
     if(v && !(d.kwSet||[]).includes(v)) (d.kwSet = d.kwSet || []).push(v); renderSide(); document.querySelector("[data-kwadd]").focus(); }
   if(t && e.key === "Backspace" && !t.value){ const d = DOCS.find(x => x.id === +t.dataset.kwadd); if(d.kwSet && d.kwSet.length){ d.kwSet.pop(); renderSide(); document.querySelector("[data-kwadd]").focus(); } }
+});
+// Alerte téléchargement depuis la fiche : Entrée (ou sortie du champ) ajoute, ✕ retire ; enregistré tout de suite
+function ficheAddMails(t){
+  const v = t.value.trim(); if(!v) return;
+  const d = DOCS.find(x => x.id === +t.dataset.alertadd); d.alertEmails = alertsOf(d).slice();
+  const n = d.alertEmails.length, bad = addMails(d.alertEmails, v);
+  if(d.alertEmails.length > n){ logHist(d, "Alerte téléchargement", "Adresse ajoutée : " + d.alertEmails.slice(n).join(", ")); saveDoc(d); }
+  renderSide();
+  const inp = document.querySelector("[data-alertadd]");
+  if(bad.length){ inp.value = bad.join(" "); toast("Adresse mail invalide : " + bad.join(", ")); }
+  else if(d.alertEmails.length > n) toast("Alerte téléchargement enregistrée");
+  inp.focus();
+}
+document.addEventListener("keydown", e => {
+  const t = e.target.closest && e.target.closest("[data-alertadd]");
+  if(t && e.key === "Enter"){ e.preventDefault(); ficheAddMails(t); }
+});
+document.addEventListener("change", e => { const t = e.target.closest && e.target.closest("[data-alertadd]"); if(t) ficheAddMails(t); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-alertdel]"); if(!b) return;
+  const d = DOCS.find(x => x.id === sel); d.alertEmails = alertsOf(d).slice(); const [m] = d.alertEmails.splice(+b.dataset.alertdel, 1);
+  logHist(d, "Alerte téléchargement", "Adresse retirée : " + m); saveDoc(d); renderSide(); toast("Adresse retirée de l'alerte");
 });
 // Renommer le document depuis le titre de la fiche
 document.addEventListener("keydown", e => {
